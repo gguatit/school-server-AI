@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>학교 AI 서버 구축안</title>
+<meta name="description" content="학교 AI 서버 구축안 — 사양·아키텍처·예산" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{fontFamily:{sans:['Pretendard','system-ui','sans-serif'],mono:['JetBrains Mono','monospace']},colors:{ink:'#0f172a',accent:'#4f46e5',muted:'#64748b'}}}}
+</script>
+<style>
+html{scroll-behavior:smooth}
+*{scrollbar-width:thin}
+.section-anchor{scroll-margin-top:84px}
+.diagram-line{stroke:#cbd5e1;stroke-width:1.5;fill:none}
+.card{border:1px solid #e2e8f0;border-radius:16px;background:#fff}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:12px;background:#f1f5f9;border:1px solid #e2e8f0;border-bottom-width:2px;padding:2px 6px;border-radius:6px}
+body.simple .detail{display:none !important}
+body.simple #subnav{display:none !important}
+.simple-only{display:none}
+body.simple .simple-only{display:block}
+@media print {.no-print{display:none} nav{position:static} body.simple .detail{display:block !important}}
+</style>
+</head>
+<body class="bg-[#f8fafc] text-ink antialiased simple">
+<!-- top bar -->
+<header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-slate-200">
+  <div class="max-w-[1160px] mx-auto px-4 sm:px-6 h-[64px] flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded-lg bg-ink text-white grid place-items-center font-bold text-sm">AI</div>
+      <div>
+        <div class="font-bold leading-none text-sm">학교 AI 서버 구축안</div>
+        <div class="text-xs text-muted -mt-0.5">교내 LLM · 생성형 AI 실습 인프라</div>
+      </div>
+    </div>
+    <nav class="hidden lg:flex items-center gap-1 text-xs font-medium text-slate-600">
+      <a href="#overview" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100">개요</a>
+      <a href="#spec" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100">사양</a>
+      <a href="#cost" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100">예산</a>
+      <a href="#compare" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100">비교</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button id="modeBtn" onclick="toggleMode()" class="text-xs font-bold px-3 py-2 rounded-full border bg-amber-100 border-amber-200 text-amber-800">간단 보기 ✓</button>
+      <button onclick="window.print()" class="no-print hidden sm:inline-flex text-xs font-semibold px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50">인쇄</button>
+      <a href="#cost" class="text-xs font-bold px-3.5 py-2 rounded-lg bg-ink text-white hover:bg-slate-800">견적 보기 →</a>
+    </div>
+  </div>
+  <!-- sub nav -->
+  <div id="subnav" class="border-t border-slate-100 bg-white/80 backdrop-blur overflow-auto no-scrollbar">
+    <div class="max-w-[1160px] mx-auto px-4 sm:px-6 flex items-center gap-1 py-2 text-xs whitespace-nowrap">
+      <a href="#why" class="px-2.5 py-1 rounded-full bg-slate-900 text-white">01 목적</a>
+      <a href="#use" class="px-2.5 py-1 rounded-full bg-slate-100">02 활용</a>
+      <a href="#arch" class="px-2.5 py-1 rounded-full bg-slate-100">03 아키텍처</a>
+      <a href="#spec" class="px-2.5 py-1 rounded-full bg-slate-100">04 사양</a>
+      <a href="#gpu" class="px-2.5 py-1 rounded-full bg-slate-100">05 GPU</a>
+      <a href="#software" class="px-2.5 py-1 rounded-full bg-slate-100">06 SW스택</a>
+      <a href="#cost" class="px-2.5 py-1 rounded-full bg-slate-100">07 예산</a>
+      <a href="#compare" class="px-2.5 py-1 rounded-full bg-slate-100">08 비교</a>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-[1160px] mx-auto px-4 sm:px-6 pb-16">
+<!-- 간단 요약 (simple 모드에서 강조) -->
+<div class="simple-only mt-6 card p-5 bg-gradient-to-br from-amber-50 to-white border-amber-200">
+  <div class="text-xs font-bold tracking-widest text-amber-700">선생님용 3줄 요약</div>
+  <ol class="mt-2 text-sm leading-6 list-decimal pl-5 font-medium">
+    <li><b>왜?</b> 외부 API 없이 교내 유선망(10.154.2n.n)에서 LLM·이미지 생성을 안전하게 실습 — 개인정보 외부 전송 0, 인터넷 없어도 됨.</li>
+    <li><b>뭐 사?</b> 본체 1대: RTX 3090 24GB + Ryzen 9 9900X + RAM 64GB + SSD 2TB (나머지는 케이스·파워·보드).</li>
+    <li><b>얼마·어떻게?</b> 약 645만원(부가세 별도). 전산실에 두고 고정 IP(예: 10.154.20.100) 부여 → 같은 유선망 PC에서 <span class="kbd">http://10.154.20.100:3000</span> 접속.</li>
+  </ol>
+  <div class="mt-3 text-xs text-slate-600">* 자세히 필요하면 오른쪽 위 <b>자세히 보기</b> 클릭 — 부품별 가격표·아키텍처가 펼쳐집니다.</div>
+</div>
+<!-- HERO -->
+<section id="overview" class="section-anchor pt-8">
+  <div class="grid lg:grid-cols-[1.15fr_0.85fr] gap-6 items-start">
+    <div class="card p-6 sm:p-8">
+      <div class="inline-flex items-center gap-2 text-xs font-semibold tracking-widest text-accent">
+        <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span> 2026학년도 교내 AI 인프라 제안
+      </div>
+      <h1 class="mt-3 text-[28px] sm:text-[34px] font-extrabold leading-[1.15] tracking-tight">
+        교내에서 돌리는<br><span class="text-accent">생성형 AI 서버</span> — 외부 API 의존 없이
+      </h1>
+      <p class="mt-3 text-sm leading-6 text-slate-600">
+        수업·동아리·연구에서 LLM/이미지 생성을 <b class="text-ink">교내망 안에서</b> 실습합니다. 개인정보·저작물 외부 전송 없이, 한 번 구축하면 학기당 API 비용 0원으로 반복 사용.
+      </p>
+      <div class="mt-5 grid grid-cols-3 gap-3">
+        <div class="rounded-xl bg-slate-900 text-white p-3.5">
+          <div class="text-[11px] tracking-widest opacity-60">목표 VRAM</div>
+          <div class="text-lg font-bold">24–48 GB</div>
+          <div class="text-[11px] opacity-60">7B~34B 로컬 구동</div>
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 p-3.5">
+          <div class="text-[11px] tracking-widest text-muted">동시 사용자</div>
+          <div class="text-lg font-bold">10–30명</div>
+          <div class="text-[11px] text-muted">큐 + 시간제</div>
+        </div>
+        <div class="rounded-xl bg-white border border-slate-200 p-3.5">
+          <div class="text-[11px] tracking-widest text-muted">예산 범위</div>
+          <div class="text-lg font-bold">약 650–1,200만</div>
+          <div class="text-[11px] text-muted">시나리오별 상이</div>
+        </div>
+      </div>
+      <div class="mt-5 flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-semibold">✓ 외부망 차단 실습 가능</span>
+        <span class="px-2.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">✓ 학기당 API 비용 0원</span>
+        <span class="px-2.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 font-semibold">⚠ 전력·소음·발열 사전 점검 필요</span>
+      </div>
+      <div class="mt-4 text-[11px] leading-4 text-slate-500">
+        ※ 가격은 2026-08-27 웹 검색(다나와·알리·기사) 기준 참고가이며, 환율·재고에 따라 변동됩니다. 최종 구매 시 3곳 이상 견적 비교를 권장합니다.
+      </div>
+    </div>
+    <!-- quick calc -->
+    <div class="card p-5 sm:p-6">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-sm">빠른 견적 계산기</h2>
+        <span class="text-[11px] px-2 py-1 rounded-full bg-slate-100 border">세금·배송 별도</span>
+      </div>
+      <div class="mt-4 space-y-3 text-sm">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border bg-slate-50">
+          <span class="font-medium">GPU 선택</span>
+          <select id="calc-gpu" class="text-sm border rounded-lg px-2 py-1.5 bg-white">
+            <option value="3090">RTX 3090 24GB (약 410만)</option>
+            <option value="a6000">RTX A6000 48GB (약 875만)</option>
+          </select>
+        </label>
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border">
+          <span>RAM 64GB (32×2) DDR5</span>
+          <span class="font-mono text-sm">~70만</span>
+        </label>
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border">
+          <span>SSD NVMe 2TB</span>
+          <span class="font-mono text-sm">~50만</span>
+        </label>
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border">
+          <span>메인보드 / PSU / 케이스 / 쿨러</span>
+          <span class="font-mono text-sm">~55만</span>
+        </label>
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border">
+          <span>CPU Ryzen 9 9900X</span>
+          <span class="font-mono text-sm">~60만</span>
+        </label>
+        <div class="rounded-xl bg-ink text-white p-4 flex items-center justify-between">
+          <span class="text-sm opacity-80">예상 합계</span>
+          <span id="calc-total" class="text-xl font-extrabold">약 645만원</span>
+        </div>
+        <div class="text-[11px] leading-4 text-slate-500">
+          계산식은 단순 합산(중간값)이며, 실제 견적은 판매처·옵션에 따라 ±10~15% 변동. 아래 <a href="#cost" class="underline">예산 섹션</a>에서 부품별 범위 확인.
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="#cost" class="text-center text-xs font-bold py-2.5 rounded-xl bg-accent text-white">상세 예산 보기</a>
+          <a href="#arch" class="text-center text-xs font-bold py-2.5 rounded-xl border bg-white">아키텍처 보기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- TOC -->
+  <div class="mt-6 card p-4 sm:p-5">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="font-bold text-sm">목차 — 10개 섹션</h2>
+      <span class="text-xs text-muted">클릭하면 해당 섹션으로 이동</span>
+    </div>
+    <ol class="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs leading-5">
+      <li><a href="#why" class="flex gap-2 hover:underline"><span class="font-mono text-muted">01</span> 구축 목적·배경</a></li>
+      <li><a href="#use" class="flex gap-2 hover:underline"><span class="font-mono text-muted">02</span> 활용 시나리오</a></li>
+      <li><a href="#arch" class="flex gap-2 hover:underline"><span class="font-mono text-muted">03</span> 시스템 아키텍처</a></li>
+      <li><a href="#spec" class="flex gap-2 hover:underline"><span class="font-mono text-muted">04</span> 하드웨어 사양 총괄</a></li>
+      <li><a href="#gpu" class="flex gap-2 hover:underline"><span class="font-mono text-muted">05</span> GPU 비교 (3090 vs A6000)</a></li>
+      <li><a href="#cpu" class="flex gap-2 hover:underline"><span class="font-mono text-muted">06</span> CPU·RAM·스토리지</a></li>
+      <li><a href="#software" class="flex gap-2 hover:underline"><span class="font-mono text-muted">07</span> 소프트웨어 스택</a></li>
+      <li><a href="#model" class="flex gap-2 hover:underline"><span class="font-mono text-muted">08</span> 모델 운영 계획</a></li>
+      <li><a href="#cost" class="flex gap-2 hover:underline"><span class="font-mono text-muted">09</span> 예산·견적 (부품별 가격)</a></li>
+      <li><a href="#compare" class="flex gap-2 hover:underline"><span class="font-mono text-muted">10</span> 대안 비교 (외부 API/클라우드)</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 01 WHY -->
+<section id="why" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">01</span>
+    <h2 class="text-lg font-extrabold">구축 목적 · 배경</h2>
+    <span class="text-xs text-muted">왜 교내 서버인가</span>
+  </div>
+  <div class="mt-3 grid lg:grid-cols-3 gap-4">
+    <div class="card p-5">
+      <h3 class="font-bold text-sm">문제</h3>
+      <ul class="mt-2 text-sm leading-6 text-slate-600 list-disc pl-4">
+        <li>외부 LLM API는 <b class="text-ink">개인정보·학생 작품</b> 외부 전송 이슈</li>
+        <li>학기당 API 비용 예측 불가, 수업 중 quota 초과</li>
+        <li>인터넷 불안정 시 실습 중단</li>
+      </ul>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-bold text-sm">목표</h3>
+      <ul class="mt-2 text-sm leading-6 text-slate-600 list-disc pl-4">
+        <li>교내망에서 <b class="text-ink">완전 오프라인</b> LLM 실습</li>
+        <li>동시 10–30명, 큐 기반 공평 배분</li>
+        <li>교사가 모델·프롬프트·로그 직접 관리</li>
+      </ul>
+    </div>
+    <div class="card p-5 bg-gradient-to-br from-indigo-50 to-white">
+      <h3 class="font-bold text-sm">기대 효과</h3>
+      <ul class="mt-2 text-sm leading-6 text-slate-600 list-disc pl-4">
+        <li>AI 리터러시 · 프롬프트 엔지니어링 정규 수업화</li>
+        <li>동아리/대회용 파인튜닝·데이터셋 실습</li>
+        <li>3년간 총소유비용(TCO) 절감</li>
+      </ul>
+      <div class="mt-3 text-xs p-2.5 rounded-xl bg-white border">1회 구축 → 매 학기 재사용 · 외부 API 종속 탈피</div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 USE -->
+<section id="use" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">02</span>
+    <h2 class="text-lg font-extrabold">활용 시나리오</h2>
+  </div>
+  <div class="mt-3 grid md:grid-cols-3 gap-4">
+    <div class="card p-5">
+      <div class="text-xs font-bold tracking-widest text-accent">SCENARIO A · 수업</div>
+      <h3 class="font-bold mt-1">정보·국어·미술 융합</h3>
+      <p class="text-sm leading-6 text-slate-600 mt-2">LLM 요약·토론, 이미지 생성으로 포스터 제작. 25명 분반, 5명씩 5그룹 순환 큐. 교사 대시보드에서 프롬프트 로그 확인.</p>
+      <div class="mt-3 flex gap-1.5 flex-wrap text-[11px]">
+        <span class="px-2 py-1 rounded-full bg-slate-100 border">7B 모델</span><span class="px-2 py-1 rounded-full bg-slate-100 border">동시 6req</span><span class="px-2 py-1 rounded-full bg-slate-100 border">오프라인</span>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs font-bold tracking-widest text-accent">SCENARIO B · 동아리</div>
+      <h3 class="font-bold mt-1">AI 동아리 · 대회 준비</h3>
+      <p class="text-sm leading-6 text-slate-600 mt-2">교내 데이터로 LoRA 파인튜닝, 챗봇 제작. 방과후 예약제, 야간 배치 학습 큐. Git으로 프롬프트·데이터 버전 관리.</p>
+      <div class="mt-3 flex gap-1.5 flex-wrap text-[11px]">
+        <span class="px-2 py-1 rounded-full bg-slate-100 border">13–34B</span><span class="px-2 py-1 rounded-full bg-slate-100 border">LoRA</span><span class="px-2 py-1 rounded-full bg-slate-100 border">예약제</span>
+      </div>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs font-bold tracking-widest text-accent">SCENARIO C · 연구</div>
+      <h3 class="font-bold mt-1">교사 연구 · 행정 보조</h3>
+      <p class="text-sm leading-6 text-slate-600 mt-2">학교 문서 요약·번역, 익명화된 학생 상담 로그 분석(외부 전송 없음). 접근 권한 분리, 감사 로그 보관.</p>
+      <div class="mt-3 flex gap-1.5 flex-wrap text-[11px]">
+        <span class="px-2 py-1 rounded-full bg-slate-100 border">권한 분리</span><span class="px-2 py-1 rounded-full bg-slate-100 border">감사 로그</span><span class="px-2 py-1 rounded-full bg-slate-100 border">익명화</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 ARCH -->
+<section id="arch" class="section-anchor mt-8">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">03</span>
+    <h2 class="text-lg font-extrabold">시스템 아키텍처</h2>
+    <span class="text-xs text-muted">교내 유선 LAN · 단일 서버 · 큐 기반 (Wi-Fi 아님)</span>
+  </div>
+  <div class="mt-3 card p-5 sm:p-6 overflow-x-auto">
+    <!-- pure CSS diagram -->
+    <div class="min-w-[720px]">
+      <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] gap-2 items-center text-xs">
+        <div class="rounded-xl border-2 border-dashed border-slate-300 p-3 bg-slate-50 text-center">
+          <div class="font-bold">사용자</div>
+          <div class="text-muted">학생/교사 PC · 태블릿</div>
+          <div class="mt-2 inline-flex px-2 py-1 rounded-full bg-white border text-[11px]">교내 유선 LAN (동일 로컬 IP 대역)</div>
+        </div>
+        <div class="text-center font-mono text-muted">→<br>HTTPS</div>
+        <div class="rounded-xl border bg-white p-3 text-center shadow-sm">
+          <div class="font-bold">리버스 프록시</div>
+          <div class="text-muted">Nginx · 인증 · Rate limit</div>
+          <div class="mt-2 text-[11px] px-2 py-1 rounded bg-amber-50 border border-amber-200">로그인 · 수업 코드</div>
+        </div>
+        <div class="text-center font-mono text-muted">→<br>queue</div>
+        <div class="rounded-xl border bg-ink text-white p-3 text-center">
+          <div class="font-bold">AI 서버 (단일)</div>
+          <div class="opacity-70 text-[11px]">GPU · vLLM / Ollama · 큐</div>
+          <div class="mt-2 grid grid-cols-2 gap-1 text-[11px]">
+            <span class="bg-white/10 rounded px-1.5 py-1">LLM API</span><span class="bg-white/10 rounded px-1.5 py-1">Web UI</span>
+          </div>
+        </div>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-3 text-xs detail">
+        <div class="rounded-xl bg-slate-50 border p-3">
+          <div class="font-bold">요청 흐름</div>
+          <ol class="list-decimal pl-4 leading-5 text-slate-600 mt-1">
+            <li>학생이 Web UI에서 프롬프트 전송</li>
+            <li>큐에서 순서대로 GPU에 배정 (선착순 + 수업 우선)</li>
+            <li>결과 스트리밍, 로그는 서버에만 저장</li>
+          </ol>
+        </div>
+        <div class="rounded-xl bg-slate-50 border p-3">
+          <div class="font-bold">데이터 경계</div>
+          <p class="leading-5 text-slate-600 mt-1">프롬프트·생성물·로그 모두 <b class="text-ink">서버 로컬 SSD</b>에만 저장. 외부 인터넷 차단 모드 지원. 백업은 관리자 USB로 수동.</p>
+        </div>
+        <div class="rounded-xl bg-slate-50 border p-3">
+          <div class="font-bold">확장 포인트 <span class="font-normal text-muted">(나중에)</span></div>
+          <p class="leading-5 text-slate-600 mt-1">사용자 30명+ 시 GPU 1장 추가 또는 별도 추론 서버 분리. 지금은 단일 서버로 시작 — <span class="kbd">ponytail: 1대로 시작, 필요 시 증설</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mt-3 grid sm:grid-cols-3 gap-3 text-xs">
+    <div class="card p-3 flex gap-2.5"><span class="w-8 h-8 grid place-items-center rounded-lg bg-indigo-50 border">🔌</span><div><div class="font-bold">전력</div><div class="text-slate-600">1000W 이상 PSU, 220V 단독 콘센트 권장. 실측 600–850W.</div></div></div>
+    <div class="card p-3 flex gap-2.5"><span class="w-8 h-8 grid place-items-center rounded-lg bg-amber-50 border">🌡️</span><div><div class="font-bold">발열·소음</div><div class="text-slate-600">전산실/준비실 배치, 배기 공간 20cm 확보. 쿨러·케이스 선택 중요.</div></div></div>
+    <div class="card p-3 flex gap-2.5"><span class="w-8 h-8 grid place-items-center rounded-lg bg-emerald-50 border">🔒</span><div><div class="font-bold">네트워크</div><div class="text-slate-600">교내 유선 LAN 고정 IP(예: 10.154.20.100), 동일 대역(10.154.2n.n)에서만 접속. 외부 포트 차단, Wi-Fi 분리.</div></div></div>
+  </div>
+</section>
+
+<!-- 04 SPEC -->
+<section id="spec" class="section-anchor mt-8">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">04</span>
+    <h2 class="text-lg font-extrabold">하드웨어 사양 총괄</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">권장 구성 기준</span>
+  </div>
+  <div class="simple-only card p-4 mt-3 bg-slate-50">
+    <div class="text-xs font-bold">한눈에 보는 구성</div>
+    <div class="mt-2 text-sm leading-6">RTX 3090 24GB 1장 + Ryzen 9 9900X + RAM 64GB + NVMe 2TB + 1000W — 전부 합쳐 <b>약 645만원</b>. 자세한 부품별 범위는 <b>자세히 보기</b>에서 확인.</div>
+  </div>
+  <div class="mt-3 card overflow-hidden detail">
+    <div class="overflow-auto">
+      <table class="w-full text-sm min-w-[720px]">
+        <thead class="bg-slate-50 text-xs text-slate-500">
+          <tr><th class="text-left px-4 py-3 font-semibold">구분</th><th class="text-left px-4 py-3 font-semibold">권장 스펙</th><th class="text-left px-4 py-3 font-semibold">비고</th><th class="text-right px-4 py-3 font-semibold">참고가(원)</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="px-4 py-3 font-bold">GPU</td><td class="px-4 py-3">RTX 3090 24GB ×1 <span class="text-muted">또는</span> RTX A6000 48GB ×1</td><td class="px-4 py-3 text-slate-600">VRAM이 성능 결정. 3090 가성비 / A6000 안정·대형모델</td><td class="px-4 py-3 text-right font-mono">384–899만</td></tr>
+          <tr><td class="px-4 py-3 font-bold">CPU</td><td class="px-4 py-3">Ryzen 9 9900X (12C/24T)</td><td class="px-4 py-3 text-slate-600">추론 병목은 GPU, CPU는 큐·전처리 담당</td><td class="px-4 py-3 text-right font-mono">~54–65만</td></tr>
+          <tr><td class="px-4 py-3 font-bold">RAM</td><td class="px-4 py-3">DDR5 64GB (32GB×2)</td><td class="px-4 py-3 text-slate-600">2026 가격 급등 — 32GB 68만 기준, 64GB 60–80만대</td><td class="px-4 py-3 text-right font-mono">~60–80만</td></tr>
+          <tr><td class="px-4 py-3 font-bold">저장장치</td><td class="px-4 py-3">NVMe 2TB (OS+모델)</td><td class="px-4 py-3 text-slate-600">모델 1개 4–20GB, 여유 필수</td><td class="px-4 py-3 text-right font-mono">34–64만</td></tr>
+          <tr><td class="px-4 py-3 font-bold">메인보드</td><td class="px-4 py-3">AM5 B650 이상, PCIe 4.0 x16</td><td class="px-4 py-3 text-slate-600">GPU 전력·발열 고려 ATX</td><td class="px-4 py-3 text-right font-mono">15–43만</td></tr>
+          <tr><td class="px-4 py-3 font-bold">파워</td><td class="px-4 py-3">1000W 80+ Gold 이상</td><td class="px-4 py-3 text-slate-600">3090/A6000 모두 1000W 권장</td><td class="px-4 py-3 text-right font-mono">10–22만</td></tr>
+          <tr><td class="px-4 py-3 font-bold">케이스/쿨링</td><td class="px-4 py-3">ATX 미들타워, 공랭 쿨러</td><td class="px-4 py-3 text-slate-600">에어플로우·소음 고려</td><td class="px-4 py-3 text-right font-mono">17–35만</td></tr>
+        </tbody>
+        <tfoot>
+          <tr class="bg-ink text-white"><td class="px-4 py-3 font-bold" colspan="3">합계 (GPU 제외 나머지 약 220–300만원 + GPU)</td><td class="px-4 py-3 text-right font-bold">약 645–1,180만</td></tr>
+        </tfoot>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-amber-50 border-t border-amber-200 text-xs leading-5 text-amber-900">
+      <b>⚠ 가격 안내:</b> 2026-08-27 검색 기준 다나와 최저가 참고 — RTX 3090 GIGABYTE 4,377,310원 / EVGA 3,844,680원, A6000 48GB 8,591,990원~, Ryzen 9 9900X 알리 545,400원, DDR5 32GB 682,500원(인플레이션), 삼성 990 PRO 2TB 647,790원 / Patriot 348,740원, B650M-K 150,550원, 파워 1000W 108,500–219,000원, 케이스 155,940–319,320원, 쿨러 21,600–37,480원. 환율·재고로 변동 큽니다.
+    </div>
+  </div>
+</section>
+
+<!-- 05 GPU - detail -->
+<section id="gpu" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3 flex-wrap">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">05</span>
+    <h2 class="text-lg font-extrabold">GPU 비교</h2>
+    <span class="text-xs text-muted">선택의 핵심 — VRAM과 안정성</span>
+  </div>
+  <!-- tabs -->
+  <div class="mt-3 flex gap-2 text-xs font-bold">
+    <button id="tab-3090" onclick="showGpu('3090')" class="px-4 py-2 rounded-full bg-ink text-white">RTX 3090 24GB · 가성비</button>
+    <button id="tab-a6000" onclick="showGpu('a6000')" class="px-4 py-2 rounded-full bg-white border">RTX A6000 48GB · 연구형</button>
+  </div>
+  <div class="mt-3 grid lg:grid-cols-2 gap-4">
+    <div id="gpu-3090" class="card p-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white grid place-items-center font-bold">3090</div>
+        <div><div class="font-bold">GeForce RTX 3090 24GB</div><div class="text-xs text-muted">중고/신품 혼재 · 가성비 최우선</div></div>
+        <span class="ml-auto text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">추천 · 수업용</span>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="rounded-xl bg-slate-50 border p-3"><div class="font-mono font-bold text-sm">24 GB</div><div class="text-muted">VRAM</div></div>
+        <div class="rounded-xl bg-slate-50 border p-3"><div class="font-mono font-bold text-sm">7–20B</div><div class="text-muted">권장 모델</div></div>
+        <div class="rounded-xl bg-slate-50 border p-3"><div class="font-mono font-bold text-sm">~350W</div><div class="text-muted">TDP</div></div>
+      </div>
+      <ul class="mt-4 text-sm leading-6 text-slate-600 list-disc pl-4">
+        <li><b class="text-ink">장점:</b> 가격 절반, 7B Q4~13B Q5까지 수업 충분, 생태계 넓음</li>
+        <li><b class="text-ink">단점:</b> 블로워 아님(케이스 발열), 중고 리스크, ECC 없음</li>
+        <li><b class="text-ink">적합:</b> 정보 수업·동아리·포스터 생성 중심</li>
+      </ul>
+      <div class="mt-3 text-xs p-3 rounded-xl bg-slate-900 text-white flex justify-between">
+        <span>참고가 (다나와 2026-08-27)</span><span class="font-mono font-bold">3,844,680 – 4,377,310원</span>
+      </div>
+    </div>
+    <div id="gpu-a6000" class="card p-5 hidden">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white grid place-items-center font-bold">A6K</div>
+        <div><div class="font-bold">RTX A6000 48GB</div><div class="text-xs text-muted">워크스테이션 · 안정성 최우선</div></div>
+        <span class="ml-auto text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700">연구 · 대형모델</span>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="rounded-xl bg-slate-50 border p-3"><div class="font-mono font-bold text-sm">48 GB</div><div class="text-muted">VRAM + ECC</div></div>
+        <div class="rounded-xl bg-slate-50 border p-3"><div class="font-mono font-bold text-sm">13–34B</div><div class="text-muted">권장 모델</div></div>
+        <div class="rounded-xl bg-slate-50 border p-3"><div class="font-mono font-bold text-sm">~300W</div><div class="text-muted">TDP</div></div>
+      </div>
+      <ul class="mt-4 text-sm leading-6 text-slate-600 list-disc pl-4">
+        <li><b class="text-ink">장점:</b> VRAM 2배, 블로워 쿨링, ECC, 장시간 구동 안정</li>
+        <li><b class="text-ink">단점:</b> 가격 2배 이상, 게임용 대비 구하기 어려움</li>
+        <li><b class="text-ink">적합:</b> 30B급 연구·파인튜닝·장시간 배치</li>
+      </ul>
+      <div class="mt-3 text-xs p-3 rounded-xl bg-slate-900 text-white flex justify-between">
+        <span>참고가 (다나와 2026-08-27)</span><span class="font-mono font-bold">8,591,990원 ~</span>
+      </div>
+    </div>
+    <div class="card p-5 bg-gradient-to-br from-white to-slate-50">
+      <h3 class="font-bold text-sm">선택 가이드 (한 줄)</h3>
+      <div class="mt-3 space-y-2 text-sm">
+        <div class="flex gap-2 p-3 rounded-xl border bg-white"><span class="font-bold text-emerald-600">3090</span><span class="text-slate-600">— “수업·동아리 중심, 예산 700만 이하”면 3090으로 시작. 모자라면 나중에 1장 추가.</span></div>
+        <div class="flex gap-2 p-3 rounded-xl border bg-white"><span class="font-bold text-indigo-600">A6000</span><span class="text-slate-600">— “34B·장시간 학습·안정성”이 필수면 A6000. 3년 무중단 운영 가정.</span></div>
+      </div>
+      <div class="mt-3 text-[11px] leading-4 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+        <b>ponytail:</b> 두 카드 모두 같은 자리에서 교체 가능 — GPU만 바꾸면 나머지 구성 동일. 결정 못 하면 3090으로 시작하는 게 최소 후회 경로.
+      </div>
+      <div class="mt-3">
+        <div class="text-xs font-bold">VRAM별 구동 모델 예시</div>
+        <div class="mt-2 grid grid-cols-3 gap-1.5 text-[11px] text-center">
+          <div class="rounded-lg border bg-white p-2"><div class="font-bold">16GB</div><div class="text-muted">7B Q4</div></div>
+          <div class="rounded-lg border-2 border-ink bg-white p-2"><div class="font-bold">24GB</div><div class="text-muted">13B Q5 / 20B Q4</div></div>
+          <div class="rounded-lg border bg-indigo-50 p-2"><div class="font-bold">48GB</div><div class="text-muted">34B Q5 / 70B Q4*</div></div>
+        </div>
+        <div class="text-[11px] text-muted mt-1">*70B Q4는 48GB 경계 — 오프로딩 필요할 수 있음</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 CPU etc - detail -->
+<section id="cpu" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">06</span>
+    <h2 class="text-lg font-extrabold">CPU · RAM · 스토리지 상세</h2>
+  </div>
+  <div class="mt-3 grid lg:grid-cols-3 gap-4">
+    <div class="card p-5">
+      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-slate-100 border text-xs">CPU</span> Ryzen 9 9900X</h3>
+      <p class="text-sm leading-6 text-slate-600 mt-2">12코어 24스레드. 추론은 GPU가 하므로 CPU는 큐·전처리·동시 요청 조율 역할. AM5 소켓으로 향후 교체 여지 있음.</p>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+        <div class="rounded-lg bg-slate-50 border p-2.5"><div class="text-muted">참고가</div><div class="font-mono font-bold">545,400원(알리) / ~65만</div></div>
+        <div class="rounded-lg bg-slate-50 border p-2.5"><div class="text-muted">TDP</div><div class="font-mono font-bold">120W</div></div>
+      </div>
+      <div class="mt-2 text-[11px] text-muted">출고가 $499, 다나와 시세는 재고에 따라 변동</div>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-slate-100 border text-xs">RAM</span> DDR5 64GB (32×2)</h3>
+      <p class="text-sm leading-6 text-slate-600 mt-2">모델 로딩·KV 캐시에 직접 영향. 2026년 DDR5 가격 인플레이션으로 32GB 68만원대까지 상승 — 64GB 60–80만원대 예산 필요.</p>
+      <div class="mt-3 text-xs p-2.5 rounded-xl bg-amber-50 border border-amber-200">⚠ 32GB는 13B 이상에서 부족할 수 있음. <b>64GB 권장</b>.</div>
+      <div class="mt-2 text-[11px] font-mono text-muted">참고: Corsair 32GB 682,500원(다나와) / 기사 599.99달러</div>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-slate-100 border text-xs">SSD</span> NVMe 2TB</h3>
+      <p class="text-sm leading-6 text-slate-600 mt-2">OS + 모델 저장. 모델 1개 4–20GB, 10개면 100GB+. DRAM 캐시 있는 NVMe 권장.</p>
+      <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+        <div class="rounded-lg bg-slate-50 border p-2.5"><div class="text-muted">삼성 990 PRO 2TB</div><div class="font-mono font-bold">647,790원</div></div>
+        <div class="rounded-lg bg-slate-50 border p-2.5"><div class="text-muted">Patriot P300 2TB</div><div class="font-mono font-bold">348,740원</div></div>
+      </div>
+      <div class="mt-2 text-[11px] text-muted">※ 가성비형(Patriot)·성능형(삼성) 중 선택. 2TB 권장.</div>
+    </div>
+  </div>
+  <div class="mt-3 grid lg:grid-cols-3 gap-4 text-xs">
+    <div class="card p-4"><div class="font-bold">메인보드</div><div class="text-slate-600 mt-1 leading-5">AM5 B650 이상, PCIe 4.0 x16 슬롯 1개 이상, M.2 2개. 예: ASUS TUF B650M-PLUS ~33만, B650M-K ~15만</div><div class="font-mono mt-2">15–43만원</div></div>
+    <div class="card p-4"><div class="font-bold">파워 1000W</div><div class="text-slate-600 mt-1 leading-5">80+ Gold 이상, 싱글레일. 예: ENTIS NCM-1000W 108,500원, MAXELITE 219,000원</div><div class="font-mono mt-2">10–22만원</div></div>
+    <div class="card p-4"><div class="font-bold">케이스·쿨러</div><div class="text-slate-600 mt-1 leading-5">ATX 미들타워, 전면 메쉬. 예: be quiet 155,940원, Corsair 7000D 319,320원 / 쿨러 DEEPCOOL AG400 21,600원, AG620 37,480원</div><div class="font-mono mt-2">17–35만원</div></div>
+  </div>
+</section>
+
+<!-- 07 SOFTWARE - detail -->
+<section id="software" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">07</span>
+    <h2 class="text-lg font-extrabold">소프트웨어 스택</h2>
+    <span class="text-xs text-muted">모두 오픈소스, 외부 결제 없음</span>
+  </div>
+  <div class="mt-3 grid lg:grid-cols-[1.1fr_0.9fr] gap-4">
+    <div class="card p-5">
+      <div class="grid grid-cols-4 gap-2 text-[11px] text-center">
+        <div class="rounded-xl border bg-slate-50 p-3"><div class="text-lg">🐧</div><div class="font-bold">Ubuntu 22.04</div><div class="text-muted">OS</div></div>
+        <div class="rounded-xl border bg-slate-50 p-3"><div class="text-lg">🐳</div><div class="font-bold">Docker</div><div class="text-muted">컨테이너</div></div>
+        <div class="rounded-xl border bg-slate-50 p-3"><div class="text-lg">⚡</div><div class="font-bold">CUDA 12</div><div class="text-muted">GPU</div></div>
+        <div class="rounded-xl border bg-slate-50 p-3"><div class="text-lg">🔌</div><div class="font-bold">Nginx</div><div class="text-muted">프록시</div></div>
+      </div>
+      <div class="mt-4 grid sm:grid-cols-2 gap-3 text-sm">
+        <div class="rounded-xl border p-3">
+          <div class="font-bold text-xs tracking-widest text-accent">INFERENCE</div>
+          <div class="font-bold mt-1">vLLM 또는 Ollama</div>
+          <p class="text-slate-600 leading-5 mt-1 text-xs">OpenAI 호환 API 제공. vLLM은 고성능, Ollama는 설치 간단. 둘 중 하나만 택 — <span class="kbd">ponytail: Ollama로 시작</span></p>
+          <div class="mt-2 font-mono text-xs bg-slate-900 text-white rounded-lg p-2">docker run -d --gpus all -p 8000:8000 ollama/ollama</div>
+        </div>
+        <div class="rounded-xl border p-3">
+          <div class="font-bold text-xs tracking-widest text-accent">WEB UI</div>
+          <div class="font-bold mt-1">Open WebUI</div>
+          <p class="text-slate-600 leading-5 mt-1 text-xs">ChatGPT 유사 UI, 사용자·대화·모델 관리. 교사/학생 권한 분리, 프롬프트 로그.</p>
+          <div class="mt-2 font-mono text-xs bg-slate-900 text-white rounded-lg p-2">open-webui · port 3000</div>
+        </div>
+      </div>
+      <div class="mt-3 text-xs p-3 rounded-xl bg-slate-50 border leading-5">
+        <b>설치 흐름:</b> Ubuntu → NVIDIA 드라이버 → Docker → (Ollama/vLLM) → Open WebUI → Nginx 리버스 프록시. 전부 스크립트화 가능. 외부 인터넷 없이도 이미지 미리 받아두면 오프라인 설치 가능.
+      </div>
+    </div>
+    <div class="space-y-3">
+      <div class="card p-4">
+        <h3 class="font-bold text-sm">접속 방식 (학생 시점)</h3>
+        <ol class="mt-2 text-sm leading-6 text-slate-600 list-decimal pl-4">
+          <li>교내 유선 LAN에서 <span class="kbd">http://10.154.2n.n:3000</span> 접속 (동일 로컬 IP 대역, Wi-Fi 아님 — 예: 10.154.20.10)</li>
+          <li>수업 코드(또는 학번)로 로그인</li>
+          <li>모델 선택 → 프롬프트 → 스트리밍 응답</li>
+          <li>대화 내역은 서버에만 저장(학생이 삭제 가능)</li>
+        </ol>
+      </div>
+      <div class="card p-4">
+        <h3 class="font-bold text-sm">교사 관리 기능</h3>
+        <ul class="mt-2 text-sm leading-6 text-slate-600 list-disc pl-4">
+          <li>모델 on/off, 동시 요청 수 제한</li>
+          <li>수업별 큐(우선순위) 설정</li>
+          <li>사용량 대시보드(요청 수·토큰·실패율)</li>
+          <li>유해 프롬프트 필터(키워드 기반)</li>
+        </ul>
+      </div>
+      <div class="card p-4 bg-amber-50 border-amber-200">
+        <h3 class="font-bold text-sm">⛔ 하지 않는 것 (YAGNI)</h3>
+        <p class="text-sm leading-5 text-slate-700 mt-1">쿠버네티스, SSO 연동, 자체 회원 DB, 결제 — 전부 제외. 파일 기반 + WebUI 내장 인증으로 충분. 필요해지면 그때 붙인다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 MODEL - detail -->
+<section id="model" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">08</span>
+    <h2 class="text-lg font-extrabold">모델 운영 계획</h2>
+  </div>
+  <div class="mt-3 grid lg:grid-cols-3 gap-4">
+    <div class="card p-5">
+      <h3 class="font-bold text-sm">기본 탑재 (3종)</h3>
+      <div class="mt-3 space-y-2 text-sm">
+        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-white"><span><b>Qwen2.5 7B</b> <span class="text-muted text-xs">— 범용 수업</span></span><span class="text-xs px-2 py-1 rounded-full bg-emerald-50 border">7B</span></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-white"><span><b>Llama 3.1 8B</b> <span class="text-muted text-xs">— 영어·토론</span></span><span class="text-xs px-2 py-1 rounded-full bg-emerald-50 border">8B</span></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-white"><span><b>SDXL Turbo</b> <span class="text-muted text-xs">— 이미지 생성</span></span><span class="text-xs px-2 py-1 rounded-full bg-indigo-50 border">이미지</span></div>
+      </div>
+      <div class="text-xs text-muted mt-2">* 실제 모델은 라이선스 확인 후 교체 가능 (모두 로컬 구동)</div>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-bold text-sm">운영 모드</h3>
+      <div class="mt-3 space-y-2 text-xs">
+        <div class="rounded-xl border p-3 flex gap-3"><span class="font-bold shrink-0">수업 모드</span><span class="text-slate-600">동시 6req, 토큰 제한 1k, 대기열 표시. 45분 수업 내 순환.</span></div>
+        <div class="rounded-xl border p-3 flex gap-3"><span class="font-bold shrink-0">동아리 모드</span><span class="text-slate-600">예약 슬롯, 장문 허용, 야간 배치 큐. LoRA 학습은 밤에만.</span></div>
+        <div class="rounded-xl border p-3 flex gap-3"><span class="font-bold shrink-0">시험 모드</span><span class="text-slate-600">외부망 차단, 로그 강화, 모델 고정. 부정행위 방지용.</span></div>
+      </div>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-bold text-sm">업데이트·백업</h3>
+      <ul class="mt-2 text-sm leading-6 text-slate-600 list-disc pl-4">
+        <li>모델 추가: 관리자 USB로 gguf 옮겨 등록 (1분)</li>
+        <li>백업: 주 1회 SSD → 외장 HDD 미러</li>
+        <li>로그: 30일 보관 후 자동 삭제(개인정보 최소화)</li>
+        <li>전원: UPS 권장(정전 시 10분 버퍼)</li>
+      </ul>
+      <div class="mt-3 text-xs p-2.5 rounded-xl bg-slate-900 text-white">모델 1개 교체 = 파일 1개 교체. DB 마이그레이션 없음.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 COST -->
+<section id="cost" class="section-anchor mt-8">
+  <div class="flex items-baseline gap-3 flex-wrap">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">09</span>
+    <h2 class="text-lg font-extrabold">예산 · 견적</h2>
+    <span class="text-xs px-2 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-800">2026-08-27 검색 기준 · 부가세/배송 별도</span>
+  </div>
+
+  <!-- scenario cards -->
+  <div class="mt-3 grid lg:grid-cols-3 gap-4">
+    <div class="card p-5 border-2 border-ink">
+      <div class="text-xs font-bold tracking-widest">SCENARIO A · 실습형 (추천)</div>
+      <div class="text-2xl font-extrabold mt-1">약 645만원</div>
+      <div class="text-xs text-muted">RTX 3090 24GB 기준 · 중간값 합산</div>
+      <ul class="mt-3 text-xs leading-6 text-slate-600 list-disc pl-4">
+        <li>수업·동아리 충분 (7–20B)</li>
+        <li>가장 빠른 구축</li>
+      </ul>
+      <div class="mt-3 text-xs font-mono bg-slate-900 text-white rounded-lg p-2.5">3090 410만 + 나머지 235만</div>
+      <span class="mt-2 inline-flex text-[11px] px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 font-bold">✓ 예산 700만 이하 최적</span>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs font-bold tracking-widest text-slate-500">SCENARIO B · 균형형</div>
+      <div class="text-2xl font-extrabold mt-1">약 720만원</div>
+      <div class="text-xs text-muted">3090 + RAM 64GB + 삼성 SSD + 정품 파워</div>
+      <ul class="mt-3 text-xs leading-6 text-slate-600 list-disc pl-4">
+        <li>상위 옵션으로 안정성 ↑</li>
+        <li>소음·발열 개선</li>
+      </ul>
+      <div class="mt-3 text-xs font-mono bg-slate-50 border rounded-lg p-2.5">3090 437만 + 나머지 283만</div>
+    </div>
+    <div class="card p-5">
+      <div class="text-xs font-bold tracking-widest text-indigo-600">SCENARIO C · 연구형</div>
+      <div class="text-2xl font-extrabold mt-1">약 1,180만원</div>
+      <div class="text-xs text-muted">RTX A6000 48GB 기준</div>
+      <ul class="mt-3 text-xs leading-6 text-slate-600 list-disc pl-4">
+        <li>34B·장시간 학습 가능</li>
+        <li>ECC·블로워로 안정성 최우선</li>
+      </ul>
+      <div class="mt-3 text-xs font-mono bg-indigo-50 border border-indigo-200 rounded-lg p-2.5">A6000 859만 + 나머지 321만</div>
+    </div>
+  </div>
+
+  <!-- detailed table -->
+  <div class="mt-4 card overflow-hidden detail">
+    <div class="px-4 py-3 border-b bg-slate-50 flex items-center justify-between flex-wrap gap-2">
+      <h3 class="font-bold text-sm">부품별 가격 상세 (범위)</h3>
+      <span class="text-[11px] text-muted">출처: 다나와·알리·기사 (2026-08-27) — 클릭하면 접기/펼치기</span>
+    </div>
+    <div class="overflow-auto">
+      <table class="w-full text-sm min-w-[760px]">
+        <thead class="bg-white text-xs text-slate-500 border-b">
+          <tr><th class="text-left px-3 py-2.5">부품</th><th class="text-left px-3 py-2.5">모델 예시</th><th class="text-right px-3 py-2.5">최저</th><th class="text-right px-3 py-2.5">최고</th><th class="text-left px-3 py-2.5">비고</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-xs leading-5">
+          <tr class="bg-amber-50/50"><td class="px-3 py-2.5 font-bold">GPU</td><td class="px-3 py-2.5">RTX 3090 24GB (GIGABYTE/EVGA)</td><td class="px-3 py-2.5 text-right font-mono">3,844,680</td><td class="px-3 py-2.5 text-right font-mono">4,377,310</td><td class="px-3 py-2.5 text-slate-600">다나와 최저가</td></tr>
+          <tr class="bg-indigo-50/50"><td class="px-3 py-2.5 font-bold">GPU(대안)</td><td class="px-3 py-2.5">RTX A6000 48GB</td><td class="px-3 py-2.5 text-right font-mono">8,591,990</td><td class="px-3 py-2.5 text-right font-mono">8,990,000</td><td class="px-3 py-2.5 text-slate-600">다나와 단일 판매처~</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">CPU</td><td class="px-3 py-2.5">Ryzen 9 9900X</td><td class="px-3 py-2.5 text-right font-mono">545,400</td><td class="px-3 py-2.5 text-right font-mono">650,000</td><td class="px-3 py-2.5 text-slate-600">알리특가 / 출고가 $499 환산</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">RAM</td><td class="px-3 py-2.5">DDR5 64GB (32×2) — Corsair 등</td><td class="px-3 py-2.5 text-right font-mono">600,000</td><td class="px-3 py-2.5 text-right font-mono">800,000</td><td class="px-3 py-2.5 text-slate-600">32GB 682,500원 기준 추정 (인플레)</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">SSD</td><td class="px-3 py-2.5">NVMe 2TB — Patriot P300 / 삼성 990 PRO</td><td class="px-3 py-2.5 text-right font-mono">348,740</td><td class="px-3 py-2.5 text-right font-mono">647,790</td><td class="px-3 py-2.5 text-slate-600">가성비↔성능</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">메인보드</td><td class="px-3 py-2.5">B650M-K / TUF B650M-PLUS</td><td class="px-3 py-2.5 text-right font-mono">150,550</td><td class="px-3 py-2.5 text-right font-mono">430,620</td><td class="px-3 py-2.5 text-slate-600">ATX 권장</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">파워</td><td class="px-3 py-2.5">1000W — ENTIS NCM / MAXELITE</td><td class="px-3 py-2.5 text-right font-mono">108,500</td><td class="px-3 py-2.5 text-right font-mono">219,000</td><td class="px-3 py-2.5 text-slate-600">80+ Gold 이상</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">케이스</td><td class="px-3 py-2.5">be quiet Pure Base 500 / Corsair 7000D</td><td class="px-3 py-2.5 text-right font-mono">155,940</td><td class="px-3 py-2.5 text-right font-mono">319,320</td><td class="px-3 py-2.5 text-slate-600">에어플로우</td></tr>
+          <tr><td class="px-3 py-2.5 font-bold">쿨러</td><td class="px-3 py-2.5">DEEPCOOL AG400 / AG620</td><td class="px-3 py-2.5 text-right font-mono">21,600</td><td class="px-3 py-2.5 text-right font-mono">37,480</td><td class="px-3 py-2.5 text-slate-600">공랭</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-slate-50 border-t text-[11px] leading-5 text-slate-600">
+      <b>합산 예시(중간값):</b> 3090 시나리오 — GPU 410만 + CPU 60만 + RAM 70만 + SSD 50만 + 보드 25만 + 파워 16만 + 케이스 22만 + 쿨러 3만 ≈ <b class="text-ink">656만원</b> (부가세·조립비 별도). A6000 시나리오는 GPU 875만으로 교체 시 ≈ <b class="text-ink">1,120만원</b>. 실제 구매 시 3곳 견적 비교 필수.
+      <br><span class="text-muted">※ RAM은 2026년 DDR5 폭등으로 가장 변동 큼. 구매 직전 재조회 필요.</span>
+    </div>
+  </div>
+
+  <!-- TCO -->
+  <div class="mt-4 grid lg:grid-cols-2 gap-4 detail">
+    <div class="card p-5">
+      <h3 class="font-bold text-sm">3년 총소유비용(TCO) 비교 — 자체 서버 vs 외부 API</h3>
+      <div class="mt-3 space-y-2 text-xs">
+        <div class="flex items-center gap-2"><span class="w-20 font-bold">자체 서버</span><div class="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-ink" style="width:52%"></div></div><span class="font-mono">약 700만 (1회)</span></div>
+        <div class="flex items-center gap-2"><span class="w-20 font-bold">외부 API</span><div class="flex-1 h-3 rounded-full bg-slate-100 overflow-hidden"><div class="h-full bg-amber-400" style="width:92%"></div></div><span class="font-mono">연 300만 ×3년 = 900만</span></div>
+      </div>
+      <p class="text-xs leading-5 text-slate-600 mt-3">외부 API는 학급당 월 5–10만원×10학급 가정 시 연 300만원대. 자체 서버는 1년차에 손익분기, 2년차부터 절감. 개인정보 이슈는 별도 가치.</p>
+    </div>
+    <div class="card p-5 bg-slate-900 text-white">
+      <h3 class="font-bold text-sm">구매 체크리스트</h3>
+      <ul class="mt-2 text-xs leading-6 list-disc pl-4 opacity-90">
+        <li>3곳 이상 견적서 비교(다나와·조달·오프라인)</li>
+        <li>전력: 220V 단독 콘센트, 15A 이상 차단기</li>
+        <li>공간: 전산실 랙 또는 준비실, 배기 20cm 이격</li>
+        <li>조달: 학교 구매 절차·계약 방식 사전 확인</li>
+        <li>보험: 화재·도난 대비 자산 등록</li>
+      </ul>
+      <div class="mt-3 text-[11px] p-2.5 rounded-xl bg-white/10 border border-white/20">견적 문의 템플릿: “RTX 3090 24GB 1장 기반 AI 서버 1식, 견적서·A/S 조건·납기 포함 회신 요청”</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 COMPARE - detail -->
+<section id="compare" class="section-anchor mt-8 detail">
+  <div class="flex items-baseline gap-3">
+    <span class="text-xs font-mono px-2 py-1 rounded bg-ink text-white">10</span>
+    <h2 class="text-lg font-extrabold">대안 비교</h2>
+    <span class="text-xs text-muted">왜 자체 서버인가 — 외부 API/클라우드와 비교</span>
+  </div>
+  <div class="mt-3 card overflow-hidden">
+    <div class="overflow-auto">
+      <table class="w-full text-sm min-w-[680px]">
+        <thead class="bg-slate-50 text-xs">
+          <tr><th class="text-left px-4 py-3">구분</th><th class="text-left px-4 py-3">자체 서버(본안)</th><th class="text-left px-4 py-3">외부 LLM API</th><th class="text-left px-4 py-3">클라우드 GPU 대여</th></tr>
+        </thead>
+        <tbody class="divide-y text-xs leading-5">
+          <tr><td class="px-4 py-3 font-bold">비용</td><td class="px-4 py-3 bg-emerald-50/50"><b>1회 650–1,180만</b>, 이후 0원</td><td class="px-4 py-3">연 200–400만 (사용량 비례)</td><td class="px-4 py-3">시간당 2–4천원 × 수업시간</td></tr>
+          <tr><td class="px-4 py-3 font-bold">개인정보</td><td class="px-4 py-3 bg-emerald-50/50"><b>교내 보관, 외부 전송 0</b></td><td class="px-4 py-3 text-amber-700">외부 전송 필수, 약관 의존</td><td class="px-4 py-3 text-amber-700">외부 전송, 리전 선택 필요</td></tr>
+          <tr><td class="px-4 py-3 font-bold">인터넷 의존</td><td class="px-4 py-3 bg-emerald-50/50"><b>오프라인 가능</b></td><td class="px-4 py-3">필수</td><td class="px-4 py-3">필수</td></tr>
+          <tr><td class="px-4 py-3 font-bold">관리 난이도</td><td class="px-4 py-3">중간(담당자 필요)</td><td class="px-4 py-3 bg-emerald-50/50"><b>낮음</b></td><td class="px-4 py-3">중간</td></tr>
+          <tr><td class="px-4 py-3 font-bold">확장성</td><td class="px-4 py-3">GPU 추가 시 증설</td><td class="px-4 py-3 bg-emerald-50/50"><b>무제한</b></td><td class="px-4 py-3 bg-emerald-50/50"><b>유연</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="px-4 py-3 bg-slate-50 border-t text-xs leading-5 text-slate-600">
+      <b>결론:</b> 개인정보·반복 수업·오프라인이 중요하면 자체 서버가 유리. 단발성·소규모면 외부 API가 저렴. 본안은 <b class="text-ink">“매 학기 10학급이 3년간 쓰는”</b> 전제에서 TCO가 가장 낮다.
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="mt-10 card p-5 sm:p-6">
+  <div class="mt-4 grid sm:grid-cols-3 gap-4 text-xs leading-5 text-slate-600">
+    <div><div class="font-bold text-ink">가격 출처</div><div>다나와 최저가, 알리익스프레스, TechPowerUp/기사 (2026-08-27 검색). 환율·재고에 따라 변동.</div></div>
+    <div><div class="font-bold text-ink">배포</div><div>Cloudflare Pages 정적 사이트. Tailwind CDN, 바닐라 JS. 빌드 불필요 — <span class="kbd">npx wrangler pages deploy .</span></div></div>
+    <div><div class="font-bold text-ink">라이선스</div><div>코드 MIT, 모델은 각 라이선스 준수. 개인정보는 교내에만 보관.</div></div>
+  </div>
+  <div class="mt-4 pt-4 border-t text-[11px] text-muted flex flex-wrap gap-3 justify-between">
+    <span>© 2026 학교 AI 서버 구축안 — ponytail: 단일 HTML, 외부 의존성 Tailwind CDN만</span>
+    <span>마지막 업데이트: 2026-08-27</span>
+  </div>
+</footer>
+</main>
+
+<script>
+// gpu tabs
+function showGpu(which){
+  document.getElementById('gpu-3090').classList.toggle('hidden', which!=='3090');
+  document.getElementById('gpu-a6000').classList.toggle('hidden', which!=='a6000');
+  document.getElementById('tab-3090').className = which==='3090' ? 'px-4 py-2 rounded-full bg-ink text-white' : 'px-4 py-2 rounded-full bg-white border';
+  document.getElementById('tab-a6000').className = which==='a6000' ? 'px-4 py-2 rounded-full bg-ink text-white' : 'px-4 py-2 rounded-full bg-white border';
+}
+// calc
+const gpuSel = document.getElementById('calc-gpu');
+const totalEl = document.getElementById('calc-total');
+function recalc(){
+  const gpu = gpuSel.value==='a6000' ? 875 : 410; // 만원 중간값
+  const rest = 235; // 나머지 중간값 (60+70+50+55) ≈235
+  const extra = gpuSel.value==='a6000' ? 86 : 0; // A6000 시나리오는 나머지 상향
+  const total = gpu + rest + extra;
+  totalEl.textContent = '약 ' + total.toLocaleString('ko-KR') + '만원';
+}
+gpuSel.addEventListener('change', recalc);
+recalc();
+// simple/detailed toggle — ponytail: single class switch
+function toggleMode(){
+  document.body.classList.toggle('simple');
+  const isSimple = document.body.classList.contains('simple');
+  document.getElementById('modeBtn').textContent = isSimple ? '간단 보기 ✓' : '자세히 보기';
+  document.getElementById('modeBtn').className = isSimple ? 'text-xs font-bold px-3 py-2 rounded-full border bg-amber-100 border-amber-200 text-amber-800' : 'text-xs font-bold px-3 py-2 rounded-full border bg-white';
+  localStorage.setItem('ai-mockup-simple', isSimple ? '1' : '0');
+}
+if(localStorage.getItem('ai-mockup-simple')==='0') toggleMode();
+</script>
+</body>
+</html>
