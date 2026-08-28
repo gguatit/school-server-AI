@@ -1,4 +1,4 @@
-name = "school-ai-server-mockup"
+name = "school-ai-server"
 compatibility_date = "2026-08-27"
-# Cloudflare Pages — static deploy: `npx wrangler pages deploy .`
-# ponytail: no build step, single index.html + _headers
+pages_build_output_dir = "."
+# ponytail: single index.html + _headers, no build — wrangler pages deploy .
