@@ -24,8 +24,12 @@ body.simple #subnav{display:none !important}
 body.simple .simple-only{display:block}
 @media print {.no-print{display:none} nav{position:static} body.simple .detail{display:block !important} body{background:#fff !important;color:#000 !important} .card{background:#fff !important;border-color:#e2e8f0 !important}}
 /* 가독성: 본문 대비·행간 강화 */
-p,li{line-height:1.7}
-h1,h2,h3{letter-spacing:-0.02em}
+html{font-size:17px}
+@media(max-width:640px){html{font-size:16px}}
+p,li{line-height:1.75}
+h1{letter-spacing:-0.02em}
+h2,h3{letter-spacing:-0.015em}
+.card p,.card li{font-size:0.97rem}
 ::selection{background:#e4e4e7;color:#141416}
 </style>
 </head>
@@ -128,6 +132,7 @@ h1,h2,h3{letter-spacing:-0.02em}
           <select id="calc-gpu" class="text-sm border rounded-lg px-2 py-1.5 bg-zinc-900">
             <option value="3060x2">RTX 3060 12GB ×2 (약 90만) · 예산형</option>
             <option value="3090">RTX 3090 24GB (약 410만)</option>
+            <option value="3090x2">RTX 3090 24GB ×2 (약 820만) · 균형형</option>
             <option value="a6000">RTX A6000 48GB (약 875만)</option>
             <option value="5090x2">RTX 5090 32GB ×2 (약 1,500만)</option>
           </select>
@@ -348,14 +353,14 @@ h1,h2,h3{letter-spacing:-0.02em}
       <span class="text-[11px] px-2 py-1 rounded-full bg-zinc-900 border">vLLM/Ollama · tok/s 15~25 유지 기준</span>
     </div>
     <div class="overflow-auto">
-      <table class="w-full text-sm min-w-[760px]">
+      <table class="w-full text-sm min-w-[880px]">
         <thead class="bg-zinc-900 text-xs text-zinc-500 border-b">
-          <tr><th class="text-left px-3 py-2.5">모델 (Q4_0)</th><th class="text-left px-3 py-2.5">VRAM</th><th id="th-3060x2" class="text-center px-2 py-2.5 bg-zinc-900">3060×2 24GB*</th><th id="th-3090" class="text-center px-2 py-2.5">3090 24GB</th><th id="th-a6000" class="text-center px-2 py-2.5">A6000 48GB</th><th id="th-5090x2" class="text-center px-2 py-2.5 bg-zinc-800">5090×2 64GB</th><th class="text-left px-3 py-2.5">25명 한 바퀴</th></tr>
+          <tr><th class="text-left px-3 py-2.5">모델 (Q4_0)</th><th class="text-left px-3 py-2.5">VRAM</th><th id="th-3060x2" class="text-center px-2 py-2.5 bg-zinc-900">3060×2 24GB*</th><th id="th-3090" class="text-center px-2 py-2.5">3090 24GB</th><th id="th-3090x2" class="text-center px-2 py-2.5 bg-zinc-800">3090×2 48GB</th><th id="th-a6000" class="text-center px-2 py-2.5">A6000 48GB</th><th id="th-5090x2" class="text-center px-2 py-2.5 bg-zinc-800">5090×2 64GB</th><th class="text-left px-3 py-2.5">25명 한 바퀴</th></tr>
         </thead>
         <tbody class="divide-y divide-zinc-800 text-xs leading-5">
-          <tr id="row-conc-7b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">7B Q4</td><td class="px-3 py-3 font-mono">~4.0GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">6명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">12명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 text-zinc-200 bg-zinc-800">14명</td><td id="cell-7b-time" class="px-3 py-3"><b>3060×2 60–90초 / 3090 40–70초 / A6000 25–45초 / 5090×2 20–35초</b></td></tr>
-          <tr id="row-conc-16b"><td class="px-3 py-3 font-bold">16B Q4</td><td class="px-3 py-3 font-mono">~9GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-200">4명*</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">3명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">7명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800">9명</td><td id="cell-16b-time" class="px-3 py-3"><b>3060×2 2–3분 / 3090 90–150초 / A6000 55–90초 / 5090×2 45–70초</b></td></tr>
-          <tr id="row-conc-32b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">32B Q4</td><td class="px-3 py-3 font-mono">~18GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-300">1명(불가)</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-300">1명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000 text-zinc-200">4명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800 text-zinc-200">8명</td><td id="cell-32b-time" class="px-3 py-3"><b>3060×2 4–6분(불가) / 3090 4–6분(불가) / A6000 2–3분 / 5090×2 60–90초</b></td></tr>
+          <tr id="row-conc-7b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">7B Q4</td><td class="px-3 py-3 font-mono">~4.0GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800">8명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">12명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 text-zinc-200 bg-zinc-800">14명</td><td id="cell-7b-time" class="px-3 py-3"><b>3060×2 60–90초 / 3090 40–70초 / 3090×2 30–50초 / A6000 25–45초 / 5090×2 20–35초</b></td></tr>
+          <tr id="row-conc-16b"><td class="px-3 py-3 font-bold">16B Q4</td><td class="px-3 py-3 font-mono">~9GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-200">4명*</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">3명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800">5명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">7명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800">9명</td><td id="cell-16b-time" class="px-3 py-3"><b>3060×2 2–3분 / 3090 90–150초 / 3090×2 70–110초 / A6000 55–90초 / 5090×2 45–70초</b></td></tr>
+          <tr id="row-conc-32b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">32B Q4</td><td class="px-3 py-3 font-mono">~18GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-300">1명(불가)</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-300">1명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800 text-zinc-200">5명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000 text-zinc-200">4명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800 text-zinc-200">8명</td><td id="cell-32b-time" class="px-3 py-3"><b>3060×2 4–6분(불가) / 3090 4–6분(불가) / 3090×2 90–150초 / A6000 2–3분 / 5090×2 60–90초</b></td></tr>
         </tbody>
       </table>
     </div>
@@ -377,6 +382,7 @@ h1,h2,h3{letter-spacing:-0.02em}
   <div class="mt-3 flex gap-2 text-xs font-bold flex-wrap">
     <button id="tab-3060x2" onclick="showGpu('3060x2')" class="px-4 py-2 rounded-full bg-zinc-900 border">3060×2 · 예산형</button>
     <button id="tab-3090" onclick="showGpu('3090')" class="px-4 py-2 rounded-full bg-zinc-200 text-zinc-900">RTX 3090 · 가성비</button>
+    <button id="tab-3090x2" onclick="showGpu('3090x2')" class="px-4 py-2 rounded-full bg-zinc-900 border">3090×2 · 균형형</button>
     <button id="tab-a6000" onclick="showGpu('a6000')" class="px-4 py-2 rounded-full bg-zinc-900 border">A6000 · 연구형</button>
     <button id="tab-5090x2" onclick="showGpu('5090x2')" class="px-4 py-2 rounded-full bg-zinc-900 border">5090×2 · 최고성능</button>
   </div>
@@ -419,6 +425,26 @@ h1,h2,h3{letter-spacing:-0.02em}
       </ul>
       <div class="mt-3 text-xs p-3 rounded-xl bg-zinc-200 text-zinc-900 flex justify-between">
         <span>참고가 (다나와 2026-08-27)</span><span class="font-mono font-bold">3,844,680 – 4,377,310원</span>
+      </div>
+    </div>
+    <div id="gpu-3090x2" class="card p-5 hidden">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-zinc-300 text-zinc-900 grid place-items-center font-bold">3090</div>
+        <div><div class="font-bold">GeForce RTX 3090 24GB ×2 <span class="text-xs font-normal text-muted">— 48GB 집계</span></div><div class="text-xs text-muted">Ampere · 듀얼 GPU · 48GB 대용량</div></div>
+        <span class="ml-auto text-xs font-bold px-2.5 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200">균형형 · 32B 입문</span>
+      </div>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+        <div class="rounded-xl bg-zinc-900 border p-3"><div class="font-mono font-bold text-sm">48 GB</div><div class="text-muted">24×2 집계</div></div>
+        <div class="rounded-xl bg-zinc-900 border p-3"><div class="font-mono font-bold text-sm">7–34B</div><div class="text-muted">권장 모델</div></div>
+        <div class="rounded-xl bg-zinc-900 border p-3"><div class="font-mono font-bold text-sm">~700W</div><div class="text-muted">350W×2</div></div>
+      </div>
+      <ul class="mt-4 text-sm leading-6 text-zinc-400 list-disc pl-4">
+        <li><b class="text-zinc-200">장점:</b> A6000 절반 가격에 48GB 확보, 32B Q4 4~6명 동시 가능, 중고 물량 풍부</li>
+        <li><b class="text-zinc-200">단점:</b> 700W·1200W 파워·빅타워 필요, NVLink 브리지 단종으로 PCIe 병렬 오버헤드, 소음·발열↑</li>
+        <li><b class="text-zinc-200">적합:</b> 32B를 A6000보다 저렴하게 돌릴 때 — 전력·공간 감수 가능하면 가성비 48GB</li>
+      </ul>
+      <div class="mt-3 text-xs p-3 rounded-xl bg-zinc-200 text-zinc-900 flex justify-between">
+        <span>참고가 (다나와 2026-08-27 ×2)</span><span class="font-mono font-bold">768~876만 (384~438만×2)</span>
       </div>
     </div>
     <div id="gpu-a6000" class="card p-5 hidden">
@@ -630,7 +656,7 @@ h1,h2,h3{letter-spacing:-0.02em}
   </div>
 
   <!-- scenario cards -->
-  <div class="mt-3 grid lg:grid-cols-5 gap-4">
+  <div class="mt-3 grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
     <div class="card p-5 border-zinc-700 bg-zinc-900">
       <div class="text-xs font-bold tracking-widest text-zinc-400">SCENARIO A · 예산형</div>
       <div class="text-2xl font-extrabold mt-1">약 325만원</div>
@@ -653,15 +679,16 @@ h1,h2,h3{letter-spacing:-0.02em}
       <div class="mt-3 text-xs font-mono bg-zinc-200 text-zinc-900 rounded-lg p-2.5">3090 410만 + 나머지 235만</div>
       <span class="mt-2 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 font-bold"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M5 11l3 3 7-7"/></svg> 700만 이하 최적</span>
     </div>
-    <div class="card p-5">
-      <div class="text-xs font-bold tracking-widest text-zinc-500">SCENARIO C · 균형형</div>
-      <div class="text-2xl font-extrabold mt-1">약 720만원</div>
-      <div class="text-xs text-muted">3090 + 삼성 SSD + 정품 파워</div>
+    <div class="card p-5 border-zinc-700 bg-zinc-900">
+      <div class="text-xs font-bold tracking-widest text-zinc-200">SCENARIO C · 균형형</div>
+      <div class="text-2xl font-extrabold mt-1">약 1,087만원</div>
+      <div class="text-xs text-muted">3090 24GB ×2 · 48GB 집계</div>
       <ul class="mt-3 text-xs leading-6 text-zinc-400 list-disc pl-4">
-        <li>상위 옵션으로 안정성 ↑</li>
-        <li>소음·발열 개선</li>
+        <li>32B 25명 90–150초</li>
+        <li>A6000 절반 가격에 48GB</li>
       </ul>
-      <div class="mt-3 text-xs font-mono bg-zinc-900 border rounded-lg p-2.5">3090 437만 + 나머지 283만</div>
+      <div class="mt-3 text-xs font-mono bg-zinc-800 border border-zinc-700 rounded-lg p-2.5">3090×2 820만 + 나머지 267만</div>
+      <span class="mt-2 inline-flex text-[11px] px-2 py-1 rounded-full bg-zinc-800 border font-bold">1200W·빅타워</span>
     </div>
     <div class="card p-5">
       <div class="text-xs font-bold tracking-widest text-zinc-200">SCENARIO D · 연구형</div>
@@ -700,6 +727,7 @@ h1,h2,h3{letter-spacing:-0.02em}
         <tbody class="divide-y divide-zinc-800 text-xs leading-5">
           <tr class="bg-zinc-900"><td class="px-3 py-2.5 font-bold">GPU(예산형)</td><td class="px-3 py-2.5">RTX 3060 12GB ×2 — 재출시 $329/장 (GIGABYTE/MSI 등)</td><td class="px-3 py-2.5 text-right font-mono">800,000<br><span class="text-[10px]">(40만×2)</span></td><td class="px-3 py-2.5 text-right font-mono">1,100,000<br><span class="text-[10px]">(55만×2)</span></td><td class="px-3 py-2.5 text-zinc-400">다나와·알리 40–55만/장, 분리 24GB</td></tr>
           <tr class="bg-zinc-800/50"><td class="px-3 py-2.5 font-bold">GPU</td><td class="px-3 py-2.5">RTX 3090 24GB (GIGABYTE/EVGA)</td><td class="px-3 py-2.5 text-right font-mono">3,844,680</td><td class="px-3 py-2.5 text-right font-mono">4,377,310</td><td class="px-3 py-2.5 text-zinc-400">다나와 최저가, 단일 24GB</td></tr>
+          <tr class="bg-zinc-800"><td class="px-3 py-2.5 font-bold">GPU(균형형)</td><td class="px-3 py-2.5">RTX 3090 24GB ×2 — 균형형 48GB</td><td class="px-3 py-2.5 text-right font-mono">7,689,360<br><span class="text-[10px]">(384만×2)</span></td><td class="px-3 py-2.5 text-right font-mono">8,754,620<br><span class="text-[10px]">(438만×2)</span></td><td class="px-3 py-2.5 text-zinc-400">768~876만, 700W 48GB</td></tr>
           <tr class="bg-zinc-800"><td class="px-3 py-2.5 font-bold">GPU(대안)</td><td class="px-3 py-2.5">RTX A6000 48GB</td><td class="px-3 py-2.5 text-right font-mono">8,591,990</td><td class="px-3 py-2.5 text-right font-mono">8,990,000</td><td class="px-3 py-2.5 text-zinc-400">다나와 단일 판매처~</td></tr>
           <tr class="bg-zinc-800"><td class="px-3 py-2.5 font-bold">GPU(고성능)</td><td class="px-3 py-2.5">RTX 5090 32GB ×2 — ASUS/GIGABYTE/ZOTAC</td><td class="px-3 py-2.5 text-right font-mono">14,400,000<br><span class="text-[10px]">(720만×2)</span></td><td class="px-3 py-2.5 text-right font-mono">15,980,000<br><span class="text-[10px]">(799만×2)</span></td><td class="px-3 py-2.5 text-zinc-400">7,200,000~7,980,000/장</td></tr>
           <tr><td class="px-3 py-2.5 font-bold">CPU</td><td class="px-3 py-2.5">Ryzen 9 9900X</td><td class="px-3 py-2.5 text-right font-mono">545,400</td><td class="px-3 py-2.5 text-right font-mono">650,000</td><td class="px-3 py-2.5 text-zinc-400">알리특가 / 출고가 $499 환산</td></tr>
@@ -713,7 +741,7 @@ h1,h2,h3{letter-spacing:-0.02em}
       </table>
     </div>
     <div class="px-4 py-3 bg-zinc-900 border-t text-[11px] leading-5 text-zinc-400">
-      <b>합산 예시(중간값):</b> 3060×2 — 90+235≈<b class="text-zinc-200">325만</b> / 3090 — 410+235≈<b class="text-zinc-200">645만</b> / A6000 — 875+321≈<b class="text-zinc-200">1,196만</b> / <b>5090×2 — 1,500+355≈1,855만</b> (1500W·빅타워 반영). 부가세·조립비 별도.<br><span class="text-muted">※ 3060×2 90만은 재출시 $329/장 기준 40–55만×2의 중간값, 7B 수업용으로는 3090 단일보다 320만 저렴하나 12GB 분리풀이라 16B 9GB가 꽉 차 빡빡·32B 불가. 5090은 장당 720~799만, ×2 시 A6000보다 +620만. RAM은 폭등으로 가장 변동 큼.</span>
+      <b>합산 예시(중간값):</b> 3060×2 — 90+235≈<b class="text-zinc-200">325만</b> / 3090 — 410+235≈<b class="text-zinc-200">645만</b> / 3090×2 — 820+267≈<b class="text-zinc-200">1,087만</b> / A6000 — 875+321≈<b class="text-zinc-200">1,196만</b> / <b>5090×2 — 1,500+355≈1,855만</b> (1500W·빅타워 반영). 부가세·조립비 별도.<br><span class="text-muted">※ 3060×2 90만은 재출시 $329/장 기준, 3090×2는 384~438만×2=768~876만(중간 820만). 5090은 장당 720~799만.</span>
     </div>
   </div>
 
@@ -786,7 +814,7 @@ h1,h2,h3{letter-spacing:-0.02em}
 <script>
 // gpu tabs
 function showGpu(which){
-  ['3060x2','3090','a6000','5090x2'].forEach(k=>{
+  ['3060x2','3090','3090x2','a6000','5090x2'].forEach(k=>{
     const el=document.getElementById('gpu-'+k);
     if(el) el.classList.toggle('hidden', which!==k);
     const tab=document.getElementById('tab-'+k);
@@ -802,28 +830,29 @@ const recoEl = document.getElementById('calc-reco');
 const warnEl = document.getElementById('calc-warn');
 const ramNoteEl = document.getElementById('calc-ram-note');
 const MODEL = {
-  '7b':  {label:'7B Q4', vram:'~4GB', rec:'3090', recLabel:'RTX 3090 24GB', ramNote:'64GB로 충분', c3060:'6명', c3090:'6명', cA6000:'12명', c5090:'14명', r3060:'60–90초', r3090:'40–70초', rA6000:'25–45초', r5090:'20–35초', note:'수업 최적 · 3090 단일풀이 가장 깔끔, 3060×2는 12GB 분리로 같은 6명이어도 분산 오버헤드', priceNote:'3060×2 90만 / 3090 410만 / A6000 875만 / 5090×2 1,500만'},
-  '16b': {label:'16B Q4', vram:'~9GB', rec:'3090', recLabel:'RTX 3090 24GB', ramNote:'64GB 권장 (KV 캐시↑)', c3060:'4명', c3090:'3명', cA6000:'7명', c5090:'9명', r3060:'2–3분', r3090:'90–150초', rA6000:'55–90초', r5090:'45–70초', note:'3060×2는 12GB×2=4명 가능하나 16B 9GB가 12GB에 꽉 차 여유↓ — 3090 단일 24GB가 더 안정', priceNote:'3060×2 90만 / 3090 410만 / A6000 875만 / 5090×2 1,500만'},
-  '32b': {label:'32B Q4', vram:'~18GB', rec:'a6000', recLabel:'RTX A6000 48GB', ramNote:'64GB (96GB 여유 시 스왑↓)', c3060:'1명(불가)', c3090:'1명', cA6000:'4명', c5090:'8명', r3060:'4–6분(불가)', r3090:'4–6분(불가)', rA6000:'2–3분', r5090:'60–90초', note:'32B 18GB는 3060 12GB 단일 불가·텐서병렬 12+12=24GB로 1명 경계 — 수업 불가, A6000 필수', priceNote:'3060×2 불가 / A6000 875만 / 5090×2 1,500만(+620만)'}
+  '7b':  {label:'7B Q4', vram:'~4GB', rec:'3090', recLabel:'RTX 3090 24GB', ramNote:'64GB로 충분', c3060:'6명', c3090:'6명', c3090x2:'8명', cA6000:'12명', c5090:'14명', r3060:'60–90초', r3090:'40–70초', r3090x2:'30–50초', rA6000:'25–45초', r5090:'20–35초', note:'수업 최적 · 3090 단일풀이 가장 깔끔, 3090×2는 8명 여유', priceNote:'3060×2 90만 / 3090 410만 / 3090×2 820만 / A6000 875만 / 5090×2 1,500만'},
+  '16b': {label:'16B Q4', vram:'~9GB', rec:'3090', recLabel:'RTX 3090 24GB', ramNote:'64GB 권장 (KV 캐시↑)', c3060:'4명', c3090:'3명', c3090x2:'5명', cA6000:'7명', c5090:'9명', r3060:'2–3분', r3090:'90–150초', r3090x2:'70–110초', rA6000:'55–90초', r5090:'45–70초', note:'3060×2는 12GB에 꽉 차 여유↓ — 3090 단일 또는 3090×2 5명이 더 안정', priceNote:'3060×2 90만 / 3090 410만 / 3090×2 820만 / A6000 875만 / 5090×2 1,500만'},
+  '32b': {label:'32B Q4', vram:'~18GB', rec:'3090x2', recLabel:'RTX 3090×2 48GB', ramNote:'64GB (96GB 여유 시 스왑↓)', c3060:'1명(불가)', c3090:'1명', c3090x2:'5명', cA6000:'4명', c5090:'8명', r3060:'4–6분(불가)', r3090:'4–6분(불가)', r3090x2:'90–150초', rA6000:'2–3분', r5090:'60–90초', note:'32B 18GB는 3090×2 48GB 또는 A6000 48GB 필수 — 3090×2가 A6000보다 55만 저렴', priceNote:'3060×2 불가 / 3090 불가 / 3090×2 820만 / A6000 875만 / 5090×2 1,500만'}
 };
 function recalc(){
   const gpuKey = gpuSel.value;
   const modelKey = modelSel.value;
   const m = MODEL[modelKey];
-  const gpuPrice = { '3060x2':90, '3090':410, 'a6000':875, '5090x2':1500 }[gpuKey] ?? 410;
+  const gpuPrice = { '3060x2':90, '3090':410, '3090x2':820, 'a6000':875, '5090x2':1500 }[gpuKey] ?? 410;
   const rest = 235;
-  const extra = { '3060x2':0, '3090':0, 'a6000':86, '5090x2':120 }[gpuKey] ?? 0;
+  const extra = { '3060x2':0, '3090':0, '3090x2':32, 'a6000':86, '5090x2':120 }[gpuKey] ?? 0;
   const total = gpuPrice + rest + extra;
   totalEl.textContent = '약 ' + total.toLocaleString('ko-KR') + '만원';
-  const subMap = { '3060x2':'(3060×2 90만 + 나머지 235만)', '3090':'(3090 410만 + 나머지 235만)', 'a6000':'(A6000 875만 + 나머지 321만)', '5090x2':'(5090×2 1,500만 + 나머지 355만)' };
+  const subMap = { '3060x2':'(3060×2 90만 + 나머지 235만)', '3090':'(3090 410만 + 나머지 235만)', '3090x2':'(3090×2 820만 + 나머지 267만)', 'a6000':'(A6000 875만 + 나머지 321만)', '5090x2':'(5090×2 1,500만 + 나머지 355만)' };
   totalSubEl.textContent = subMap[gpuKey] || '';
   const isRecMatch = gpuKey === m.rec;
   const altRec = (modelKey==='32b' && gpuKey==='5090x2') ? true : false;
   const badge = (isRecMatch||altRec) ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-[11px]">추천 일치</span>' : '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold text-[11px]">추천 외</span>';
   recoEl.innerHTML = '<div class="flex items-center justify-between gap-2 flex-wrap"><span class="font-bold">'+m.label+' '+m.vram+' — 추천: '+m.recLabel+'</span>'+badge+'</div>'
-    + '<div class="mt-1.5 grid grid-cols-4 gap-1 text-[11px]">'
+    + '<div class="mt-1.5 grid grid-cols-5 gap-1 text-[11px]">'
     + '<span class="px-1 py-1 rounded-lg bg-zinc-900 border text-center">3060×2 <b>'+m.c3060+'</b><br>'+m.r3060+'</span>'
     + '<span class="px-1 py-1 rounded-lg bg-zinc-900 border text-center">3090 <b>'+m.c3090+'</b><br>'+m.r3090+'</span>'
+    + '<span class="px-1 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-center">3090×2 <b>'+m.c3090x2+'</b><br>'+m.r3090x2+'</span>'
     + '<span class="px-1 py-1 rounded-lg bg-zinc-900 border text-center">A6000 <b>'+m.cA6000+'</b><br>'+m.rA6000+'</span>'
     + '<span class="px-1 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-center">5090×2 <b>'+m.c5090+'</b><br>'+m.r5090+'</span></div>'
     + '<div class="mt-1.5 text-[11px] text-zinc-400">'+m.note+' · <span class="font-mono text-[10px]">'+m.priceNote+'</span></div>';
@@ -832,14 +861,15 @@ function recalc(){
   else if(gpuKey==='5090x2' && modelKey==='16b') ramNote='64GB 충분(5090×2도 64GB로 OK)';
   ramNoteEl.textContent = ramNote;
   let warn='';
-  if(modelKey==='32b' && gpuKey==='3060x2') warn='32B Q4 18GB는 3060 12GB 단일 불가 — 12+12=24GB 텐서병렬로 1명 경계(4–6분, PCIe 병목) — 수업 불가. A6000(48GB) 또는 5090×2 권장.';
-  else if(modelKey==='32b' && gpuKey==='3090') warn='32B Q4는 3090(VRAM 24GB)에서 동시 1명, 25명 4–6분 — 수업 불가. A6000(48GB 875만) 또는 5090×2(64GB 1,500만) 권장.';
+  if(modelKey==='32b' && gpuKey==='3060x2') warn='32B Q4 18GB는 3060 12GB 단일 불가 — 12+12=24GB 텐서병렬로 1명 경계(4–6분, PCIe 병목) — 수업 불가. 3090×2(48GB 820만) 또는 A6000 권장.';
+  else if(modelKey==='32b' && gpuKey==='3090') warn='32B Q4는 3090(VRAM 24GB)에서 동시 1명, 25명 4–6분 — 수업 불가. 3090×2(48GB 820만) 또는 A6000(875만)/5090×2 권장.';
   else if(modelKey==='16b' && gpuKey==='3060x2') warn='16B Q4 9GB가 3060 12GB에 꽉 차 여유↓ — 3090 단일 24GB(3명 90–150초)가 더 안정, 3060×2 4명은 분산 오버헤드 있음.';
   else if(modelKey==='7b' && gpuKey==='3060x2') warn='7B Q4는 3060×2 6명 60–90초로 가능하나 3090 단일 24GB(6명 40–70초)가 단일풀로 더 빠르고 관리 단순 — 예산 320만 외엔 3090 권장.';
   else if(modelKey==='7b' && gpuKey==='a6000') warn='7B Q4는 3090으로 충분 — A6000은 과투자(차액 465만). 3090 추천.';
   else if(modelKey==='7b' && gpuKey==='5090x2') warn='7B Q4는 3090으로 충분 — 5090×2는 과투자 1,090만(전력 1150W). 3090 추천.';
   else if(modelKey==='16b' && gpuKey==='5090x2') warn='16B Q4는 5090×2에서 9명 동시로 여유, A6000(7명)으로도 충분 — 예산 여유 시만.';
   else if(modelKey==='32b' && gpuKey==='5090x2') warn='5090×2는 32B에서 8명 동시·60–90초로 가장 빠름. 단 A6000보다 +620만, 1500W·빅타워·NVLink 없음(PCIe 병렬) 고려.';
+  else if(modelKey==='32b' && gpuKey==='3090x2') warn='32B Q4는 3090×2 48GB 5명·90–150초로 수업 가능. A6000보다 55만 저렴, 전력 700W·1200W 파워 필요.';
   else if(modelKey==='32b' && gpuKey==='a6000') warn='32B Q4는 A6000 4명·2–3분으로 수업 가능. 더 빠르게 하려면 5090×2(8명·60–90초) — 차액 659만.';
   if(warn){ warnEl.textContent=warn; warnEl.classList.remove('hidden'); }
   else { warnEl.classList.add('hidden'); }
@@ -848,24 +878,27 @@ function recalc(){
     if(typeof showGpu==='function'){ try{ showGpu(gpuKey); }catch(e){} }
     const liveEl=document.getElementById('spec-simple-live');
     if(liveEl){
-      const names={'3060x2':'RTX 3060 12GB×2','3090':'RTX 3090 24GB','a6000':'RTX A6000 48GB','5090x2':'RTX 5090 32GB×2'};
+      const names={'3060x2':'RTX 3060 12GB×2','3090':'RTX 3090 24GB','3090x2':'RTX 3090 24GB×2','a6000':'RTX A6000 48GB','5090x2':'RTX 5090 32GB×2'};
       liveEl.textContent='현재 선택: '+m.label+' '+m.vram+' · '+(names[gpuKey]||gpuKey)+' · 합계 약 '+total.toLocaleString('ko-KR')+'만원';
     }
     const gpuSpec={
       '3060x2':{name:'RTX 3060 12GB ×2 (24GB 분리풀)',note:'예산형·340W, 12+12 분리 — 16B 9GB가 12GB에 꽉 차 빡빡, 32B 불가',price:'80–110만'},
       '3090':{name:'RTX 3090 24GB ×1',note:'가성비·수업용, 350W, 단일 24GB, 중고 리스크·ECC 없음',price:'384–438만'},
+      '3090x2':{name:'RTX 3090 24GB ×2 (48GB 집계)',note:'균형형·48GB 700W, 32B 5명 동시 — A6000보다 55만 저렴',price:'769–876만'},
       'a6000':{name:'RTX A6000 48GB ×1',note:'워크스테이션·ECC·블로워 300W 안정',price:'859–899만'},
       '5090x2':{name:'RTX 5090 32GB ×2 (64GB 집계)',note:'최고성능·Blackwell, 1500W·빅타워 필수, NVLink 없음(PCIe)',price:'1,440–1,600만'}
     };
     const powerSpec={
       '3060x2':{name:'650–850W 80+ Gold',note:'3060 170W×2=340W, 750W로도 충분 — 1000W면 여유',price:'10–22만'},
       '3090':{name:'1000W 80+ Gold',note:'3090 350W 기준 1000W 충분, 단독 콘센트',price:'10–22만'},
+      '3090x2':{name:'1200W 80+ Gold',note:'3090 350W×2=700W, 1200W 권장·빅타워, NVLink 없음(PCIe)',price:'22–32만'},
       'a6000':{name:'1000W 80+ Gold (안정형)',note:'A6000 300W 저전력, 1000W 안정형 권장',price:'17–26만 (+보강)'},
       '5090x2':{name:'1500W 80+ Gold/Platinum',note:'5090 575W×2=1150W, 1500W 필수·발열↑',price:'28–35만'}
     };
     const caseSpec={
       '3060x2':{name:'ATX 미들타워, 공랭',note:'170W×2 저발열, 전면 메쉬면 3060 듀얼도 OK',price:'15–30만'},
       '3090':{name:'ATX 미들타워, 공랭',note:'전면 메쉬·에어플로우, AG400/AG620',price:'17–35만'},
+      '3090x2':{name:'빅타워(E-ATX) 권장',note:'700W 발열·듀얼 GPU, 7000D급 에어플로우 필요',price:'25–38만'},
       'a6000':{name:'ATX 미들타워, 공랭',note:'블로워 쿨링이라 케이스 발열 여유',price:'17–35만'},
       '5090x2':{name:'빅타워(E-ATX) + 고에어플로우',note:'7000D급·추가 팬, 1150W 발열 대비',price:'28–38만 (빅타워)'}
     };
@@ -899,14 +932,14 @@ function recalc(){
     setText('detail-ram-desc', ramDisplayNote);
     setText('detail-ram-alert-text', ramDisplayNote);
     setText('detail-power-title','파워 '+powerSpec[gpuKey].name);
-    setText('detail-power-desc', powerSpec[gpuKey].note+' · 예: '+(gpuKey==='5090x2' ? '1500W Gold ~35만' : gpuKey==='a6000' ? 'MAXELITE 1000W 21만·안정형' : gpuKey==='3060x2' ? 'ENTIS/마이크로닉스 650W 8만·750W 10만' : 'ENTIS 1000W 10만·MAXELITE 21만'));
+    setText('detail-power-desc', powerSpec[gpuKey].note+' · 예: '+(gpuKey==='5090x2' ? '1500W Gold ~35만' : gpuKey==='a6000' ? 'MAXELITE 1000W 21만·안정형' : gpuKey==='3090x2' ? '1200W Gold 22~32만(듀얼)' : gpuKey==='3060x2' ? 'ENTIS/마이크로닉스 650W 8만·750W 10만' : 'ENTIS 1000W 10만·MAXELITE 21만'));
     setText('detail-power-price', powerSpec[gpuKey].price);
     setText('detail-case-title', caseSpec[gpuKey].name);
-    setText('detail-case-desc', caseSpec[gpuKey].note+' · 예: '+(gpuKey==='5090x2' ? 'Corsair 7000D 31만·빅타워' : gpuKey==='3060x2' ? 'be quiet 15만·듀얼 GPU도 미들타워 가능' : 'be quiet 15만 / 7000D 31만'));
+    setText('detail-case-desc', caseSpec[gpuKey].note+' · 예: '+(gpuKey==='5090x2' ? 'Corsair 7000D 31만·빅타워' : gpuKey==='3090x2' ? '7000D/토르급 빅타워 25~38만' : gpuKey==='3060x2' ? 'be quiet 15만·듀얼 GPU도 미들타워 가능' : 'be quiet 15만 / 7000D 31만'));
     setText('detail-case-price', caseSpec[gpuKey].price);
     const ssdDesc = modelKey==='32b' ? 'OS + 32B 모델 18GB×N + 스왑, 2TB 권장(1TB는 빡빡)' : modelKey==='16b' ? 'OS + 16B 모델 9GB×N, 2TB 여유' : 'OS + 7B 모델 4GB×N, 2TB면 10개 이상 여유';
     setText('detail-ssd-desc', ssdDesc);
-    const totalLabelMap={'3060x2':'합계 (3060×2 90만 + 나머지 235만)','3090':'합계 (3090 410만 + 나머지 235만)','a6000':'합계 (A6000 875만 + 나머지 321만)','5090x2':'합계 (5090×2 1,500만 + 나머지 355만)'};
+    const totalLabelMap={'3060x2':'합계 (3060×2 90만 + 나머지 235만)','3090':'합계 (3090 410만 + 나머지 235만)','3090x2':'합계 (3090×2 820만 + 나머지 267만)','a6000':'합계 (A6000 875만 + 나머지 321만)','5090x2':'합계 (5090×2 1,500만 + 나머지 355만)'};
     const totalLabel=totalLabelMap[gpuKey]||totalLabelMap['3090'];
     setText('spec-total-label', totalLabel);
     setText('spec-total-val','약 '+total.toLocaleString('ko-KR')+'만원');
@@ -916,15 +949,15 @@ function recalc(){
       if(!row) return;
       if(k===modelKey){ row.classList.add('ring-2','ring-zinc-500','ring-inset'); row.style.background='#2a2a30'; } else { row.classList.remove('ring-2','ring-zinc-500','ring-inset'); row.style.background=''; }
     });
-    ['3060x2','3090','a6000','5090x2'].forEach(k=>{
+    ['3060x2','3090','3090x2','a6000','5090x2'].forEach(k=>{
       const th=document.getElementById('th-'+k);
       if(th){
         if(k===gpuKey){ th.classList.add('bg-zinc-200','text-zinc-900'); th.classList.remove('bg-zinc-800','bg-zinc-900'); }
-        else { th.classList.remove('bg-zinc-200','text-zinc-900'); if(k==='5090x2') th.classList.add('bg-zinc-800'); if(k==='3060x2') th.classList.add('bg-zinc-900'); }
+        else { th.classList.remove('bg-zinc-200','text-zinc-900'); if(k==='5090x2' || k==='3090x2') th.classList.add('bg-zinc-800'); if(k==='3060x2') th.classList.add('bg-zinc-900'); }
       }
       document.querySelectorAll('.conc-col-'+k).forEach(td=>{
         if(k===gpuKey){ td.classList.add('bg-zinc-200','text-zinc-900'); td.style.fontWeight='800'; td.style.borderRadius='8px'; }
-        else { td.classList.remove('bg-zinc-200','text-zinc-900'); td.style.fontWeight=''; td.style.borderRadius=''; if(k==='5090x2') td.classList.add('bg-zinc-800'); }
+        else { td.classList.remove('bg-zinc-200','text-zinc-900'); td.style.fontWeight=''; td.style.borderRadius=''; if(k==='5090x2' || k==='3090x2') td.classList.add('bg-zinc-800'); }
       });
     });
     ['7b','16b','32b'].forEach(k=>{
