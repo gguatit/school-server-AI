@@ -117,10 +117,10 @@ h2,h3{letter-spacing:-0.015em}
     <div class="card p-5 sm:p-6">
       <div class="flex items-center justify-between">
         <h2 class="font-bold text-sm">빠른 견적 계산기</h2>
-        <span class="text-[11px] px-2 py-1 rounded-full bg-zinc-800 border">세금·배송 별도</span>
+        <span class="text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300">세금·배송 별도</span>
       </div>
       <div class="mt-4 space-y-3 text-sm">
-        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border bg-zinc-800 border-zinc-700">
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl border bg-zinc-800 border-zinc-700 text-zinc-200">
           <span class="font-bold text-xs shrink-0">모델 크기</span>
           <select id="calc-model" class="text-sm border rounded-lg px-2 py-1.5 bg-zinc-800 text-zinc-200 border-zinc-700 w-[190px]">
             <option value="7b">7B Q4 · ~4GB · 수업용</option>
@@ -231,7 +231,7 @@ h2,h3{letter-spacing:-0.015em}
       <h3 class="font-bold mt-1">정보·국어·미술 융합</h3>
       <p class="text-sm leading-6 text-zinc-400 mt-2">LLM 요약·토론, 이미지 생성으로 포스터 제작. 25명 분반, 5명씩 5그룹 순환 큐. 교사 대시보드에서 프롬프트 로그 확인.</p>
       <div class="mt-3 flex gap-1.5 flex-wrap text-[11px]">
-        <span class="px-2 py-1 rounded-full bg-zinc-800 border">7B 모델</span><span class="px-2 py-1 rounded-full bg-zinc-800 border">동시 6req</span><span class="px-2 py-1 rounded-full bg-zinc-800 border">오프라인</span>
+        <span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">7B 모델</span><span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">동시 6req</span><span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">오프라인</span>
       </div>
     </div>
     <div class="card p-5">
@@ -239,7 +239,7 @@ h2,h3{letter-spacing:-0.015em}
       <h3 class="font-bold mt-1">AI 동아리 · 대회 준비</h3>
       <p class="text-sm leading-6 text-zinc-400 mt-2">교내 데이터로 LoRA 파인튜닝, 챗봇 제작. 방과후 예약제, 야간 배치 학습 큐. Git으로 프롬프트·데이터 버전 관리.</p>
       <div class="mt-3 flex gap-1.5 flex-wrap text-[11px]">
-        <span class="px-2 py-1 rounded-full bg-zinc-800 border">13–34B</span><span class="px-2 py-1 rounded-full bg-zinc-800 border">LoRA</span><span class="px-2 py-1 rounded-full bg-zinc-800 border">예약제</span>
+        <span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">13–34B</span><span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">LoRA</span><span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">예약제</span>
       </div>
     </div>
     <div class="card p-5">
@@ -247,7 +247,7 @@ h2,h3{letter-spacing:-0.015em}
       <h3 class="font-bold mt-1">교사 연구 · 행정 보조</h3>
       <p class="text-sm leading-6 text-zinc-400 mt-2">학교 문서 요약·번역, 익명화된 학생 상담 로그 분석(외부 전송 없음). 접근 권한 분리, 감사 로그 보관.</p>
       <div class="mt-3 flex gap-1.5 flex-wrap text-[11px]">
-        <span class="px-2 py-1 rounded-full bg-zinc-800 border">권한 분리</span><span class="px-2 py-1 rounded-full bg-zinc-800 border">감사 로그</span><span class="px-2 py-1 rounded-full bg-zinc-800 border">익명화</span>
+        <span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">권한 분리</span><span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">감사 로그</span><span class="px-2 py-1 rounded-full bg-zinc-800 border text-zinc-200 border-zinc-700">익명화</span>
       </div>
     </div>
   </div>
@@ -273,14 +273,14 @@ h2,h3{letter-spacing:-0.015em}
         <div class="rounded-xl border bg-zinc-900 p-3 text-center shadow-sm">
           <div class="font-bold">리버스 프록시</div>
           <div class="text-muted">Nginx · 인증 · Rate limit</div>
-          <div class="mt-2 text-[11px] px-2 py-1 rounded bg-zinc-800 border border-zinc-700">로그인 · 수업 코드</div>
+          <div class="mt-2 text-[11px] px-2 py-1 rounded bg-zinc-800 border border-zinc-700 text-zinc-200">로그인 · 수업 코드</div>
         </div>
         <div class="text-center font-mono text-muted">→<br>queue</div>
         <div class="rounded-xl border border-[#e8b44a]/40 bg-[#e8b44a] text-zinc-900 p-3 text-center">
           <div class="font-bold">AI 서버 (단일)</div>
           <div class="opacity-70 text-[11px]">GPU · vLLM / Ollama · 큐</div>
           <div class="mt-2 grid grid-cols-2 gap-1 text-[11px]">
-            <span class="bg-zinc-800 rounded px-1.5 py-1">LLM API</span><span class="bg-zinc-800 rounded px-1.5 py-1">Web UI</span>
+            <span class="bg-zinc-800 text-zinc-100 rounded px-1.5 py-1 border border-zinc-700">LLM API</span><span class="bg-zinc-800 text-zinc-100 rounded px-1.5 py-1 border border-zinc-700">Web UI</span>
           </div>
         </div>
       </div>
@@ -356,11 +356,11 @@ h2,h3{letter-spacing:-0.015em}
     <div class="overflow-auto">
       <table class="w-full text-sm min-w-[880px]">
         <thead class="bg-zinc-900 text-xs text-zinc-500 border-b">
-          <tr><th class="text-left px-3 py-2.5">모델 (Q4_0)</th><th class="text-left px-3 py-2.5">VRAM</th><th id="th-3060x2" class="text-center px-2 py-2.5 bg-zinc-900">3060×2 24GB*</th><th id="th-3090" class="text-center px-2 py-2.5">3090 24GB</th><th id="th-3090x2" class="text-center px-2 py-2.5 bg-zinc-800">3090×2 48GB</th><th id="th-a6000" class="text-center px-2 py-2.5">A6000 48GB</th><th id="th-5090x2" class="text-center px-2 py-2.5 bg-zinc-800">5090×2 64GB</th><th class="text-left px-3 py-2.5">25명 한 바퀴</th></tr>
+          <tr><th class="text-left px-3 py-2.5">모델 (Q4_0)</th><th class="text-left px-3 py-2.5">VRAM</th><th id="th-3060x2" class="text-center px-2 py-2.5 bg-zinc-900">3060×2 24GB*</th><th id="th-3090" class="text-center px-2 py-2.5">3090 24GB</th><th id="th-3090x2" class="text-center px-2 py-2.5 bg-zinc-800 text-zinc-300">3090×2 48GB</th><th id="th-a6000" class="text-center px-2 py-2.5">A6000 48GB</th><th id="th-5090x2" class="text-center px-2 py-2.5 bg-zinc-800 text-zinc-300">5090×2 64GB</th><th class="text-left px-3 py-2.5">25명 한 바퀴</th></tr>
         </thead>
         <tbody class="divide-y divide-zinc-800 text-xs leading-5">
-          <tr id="row-conc-7b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">7B Q4</td><td class="px-3 py-3 font-mono">~4.0GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800">8명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">12명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 text-zinc-200 bg-zinc-800">14명</td><td id="cell-7b-time" class="px-3 py-3"><b>3060×2 60–90초 / 3090 40–70초 / 3090×2 30–50초 / A6000 25–45초 / 5090×2 20–35초</b></td></tr>
-          <tr id="row-conc-16b"><td class="px-3 py-3 font-bold">16B Q4</td><td class="px-3 py-3 font-mono">~9GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-200">4명*</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">3명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800">5명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">7명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800">9명</td><td id="cell-16b-time" class="px-3 py-3"><b>3060×2 2–3분 / 3090 90–150초 / 3090×2 70–110초 / A6000 55–90초 / 5090×2 45–70초</b></td></tr>
+          <tr id="row-conc-7b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">7B Q4</td><td class="px-3 py-3 font-mono">~4.0GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">6명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800 text-zinc-200">8명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">12명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 text-zinc-200 bg-zinc-800">14명</td><td id="cell-7b-time" class="px-3 py-3"><b>3060×2 60–90초 / 3090 40–70초 / 3090×2 30–50초 / A6000 25–45초 / 5090×2 20–35초</b></td></tr>
+          <tr id="row-conc-16b"><td class="px-3 py-3 font-bold">16B Q4</td><td class="px-3 py-3 font-mono">~9GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-200">4명*</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-200">3명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800 text-zinc-200">5명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000">7명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800 text-zinc-200">9명</td><td id="cell-16b-time" class="px-3 py-3"><b>3060×2 2–3분 / 3090 90–150초 / 3090×2 70–110초 / A6000 55–90초 / 5090×2 45–70초</b></td></tr>
           <tr id="row-conc-32b" class="bg-zinc-800/40"><td class="px-3 py-3 font-bold">32B Q4</td><td class="px-3 py-3 font-mono">~18GB</td><td class="px-2 py-3 text-center font-bold conc-col-3060x2 text-zinc-300">1명(불가)</td><td class="px-2 py-3 text-center font-bold conc-col-3090 text-zinc-300">1명</td><td class="px-2 py-3 text-center font-bold conc-col-3090x2 bg-zinc-800 text-zinc-200">5명</td><td class="px-2 py-3 text-center font-bold conc-col-a6000 text-zinc-200">4명</td><td class="px-2 py-3 text-center font-bold conc-col-5090x2 bg-zinc-800 text-zinc-200">8명</td><td id="cell-32b-time" class="px-3 py-3"><b>3060×2 4–6분(불가) / 3090 4–6분(불가) / 3090×2 90–150초 / A6000 2–3분 / 5090×2 60–90초</b></td></tr>
         </tbody>
       </table>
@@ -504,7 +504,7 @@ h2,h3{letter-spacing:-0.015em}
         <div class="mt-2 grid grid-cols-3 gap-1.5 text-[11px] text-center">
           <div class="rounded-lg border bg-zinc-900 p-2"><div class="font-bold">16GB</div><div class="text-muted">7B Q4</div></div>
           <div class="rounded-lg border-2 border-[#393940] bg-zinc-900 p-2"><div class="font-bold">24GB</div><div class="text-muted">13B Q5 / 20B Q4</div></div>
-          <div class="rounded-lg border bg-zinc-800 p-2"><div class="font-bold">48GB</div><div class="text-muted">34B Q5 / 70B Q4*</div></div>
+          <div class="rounded-lg border bg-zinc-800 p-2 text-zinc-200 border-zinc-700"><div class="font-bold">48GB</div><div class="text-muted">34B Q5 / 70B Q4*</div></div>
         </div>
         <div class="text-[11px] text-muted mt-1">*70B Q4는 48GB 경계 — 오프로딩 필요할 수 있음</div>
       </div>
@@ -520,7 +520,7 @@ h2,h3{letter-spacing:-0.015em}
   </div>
   <div class="mt-3 grid lg:grid-cols-3 gap-4">
     <div class="card p-5">
-      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-zinc-800 border text-xs">CPU</span> Ryzen 9 9900X</h3>
+      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs">CPU</span> Ryzen 9 9900X</h3>
       <p class="text-sm leading-6 text-zinc-400 mt-2">12코어 24스레드. 추론은 GPU가 하므로 CPU는 큐·전처리·동시 요청 조율 역할. AM5 소켓으로 향후 교체 여지 있음.</p>
       <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div class="rounded-lg bg-zinc-900 border p-2.5"><div class="text-muted">참고가</div><div class="font-mono font-bold">545,400원(알리) / ~65만</div></div>
@@ -529,13 +529,13 @@ h2,h3{letter-spacing:-0.015em}
       <div class="mt-2 text-[11px] text-muted">출고가 $499, 다나와 시세는 재고에 따라 변동</div>
     </div>
     <div id="detail-ram-card" class="card p-5">
-      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-zinc-800 border text-xs">RAM</span> <span id="detail-ram-title">DDR5 64GB (32×2)</span> <span id="detail-ram-badge" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold">권장</span></h3>
+      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs">RAM</span> <span id="detail-ram-title">DDR5 64GB (32×2)</span> <span id="detail-ram-badge" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold">권장</span></h3>
       <p id="detail-ram-desc" class="text-sm leading-6 text-zinc-400 mt-2">모델 로딩·KV 캐시에 직접 영향. 2026년 DDR5 가격 인플레이션으로 32GB 68만원대까지 상승 — 64GB 60–80만원대 예산 필요.</p>
-      <div id="detail-ram-alert" class="mt-3 text-xs p-2.5 rounded-xl bg-zinc-800 border border-zinc-700 inline-flex gap-1.5 items-start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0 mt-0.5"><path d="M12 9v5"/><path d="M12 17h.01"/><path d="M10.3 3.7L3.2 16a1 1 0 0 0 .9 1.5h14a1 1 0 0 0 .9-1.5L12.9 3.7a1 1 0 0 0-1.8 0z"/></svg><span id="detail-ram-alert-text">32GB는 13B 이상에서 부족할 수 있음. <b>64GB 권장</b>.</span></div>
+      <div id="detail-ram-alert" class="mt-3 text-xs p-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 inline-flex gap-1.5 items-start"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 shrink-0 mt-0.5"><path d="M12 9v5"/><path d="M12 17h.01"/><path d="M10.3 3.7L3.2 16a1 1 0 0 0 .9 1.5h14a1 1 0 0 0 .9-1.5L12.9 3.7a1 1 0 0 0-1.8 0z"/></svg><span id="detail-ram-alert-text">32GB는 13B 이상에서 부족할 수 있음. <b>64GB 권장</b>.</span></div>
       <div class="mt-2 text-[11px] font-mono text-muted">참고: Corsair 32GB 682,500원(다나와) / 기사 599.99달러</div>
     </div>
     <div class="card p-5">
-      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-zinc-800 border text-xs">SSD</span> <span id="detail-ssd-title">NVMe 2TB</span> <span id="detail-ssd-badge" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 border font-bold">2TB 권장</span></h3>
+      <h3 class="font-bold text-sm flex items-center gap-2"><span class="w-7 h-7 grid place-items-center rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs">SSD</span> <span id="detail-ssd-title">NVMe 2TB</span> <span id="detail-ssd-badge" class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold">2TB 권장</span></h3>
       <p id="detail-ssd-desc" class="text-sm leading-6 text-zinc-400 mt-2">OS + 모델 저장. 모델 1개 4–20GB, 10개면 100GB+. DRAM 캐시 있는 NVMe 권장.</p>
       <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
         <div class="rounded-lg bg-zinc-900 border p-2.5"><div class="text-muted">삼성 990 PRO 2TB</div><div class="font-mono font-bold">647,790원</div></div>
@@ -621,9 +621,9 @@ h2,h3{letter-spacing:-0.015em}
     <div class="card p-5">
       <h3 class="font-bold text-sm">기본 탑재 (3종)</h3>
       <div class="mt-3 space-y-2 text-sm">
-        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-zinc-900"><span><b>Qwen2.5 7B</b> <span class="text-muted text-xs">— 범용 수업</span></span><span class="text-xs px-2 py-1 rounded-full bg-zinc-800 border">7B</span></div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-zinc-900"><span><b>Llama 3.1 8B</b> <span class="text-muted text-xs">— 영어·토론</span></span><span class="text-xs px-2 py-1 rounded-full bg-zinc-800 border">8B</span></div>
-        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-zinc-900"><span><b>SDXL Turbo</b> <span class="text-muted text-xs">— 이미지 생성</span></span><span class="text-xs px-2 py-1 rounded-full bg-zinc-800 border">이미지</span></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-zinc-900"><span><b>Qwen2.5 7B</b> <span class="text-muted text-xs">— 범용 수업</span></span><span class="text-xs px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300">7B</span></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-zinc-900"><span><b>Llama 3.1 8B</b> <span class="text-muted text-xs">— 영어·토론</span></span><span class="text-xs px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300">8B</span></div>
+        <div class="flex items-center justify-between p-2.5 rounded-xl border bg-zinc-900"><span><b>SDXL Turbo</b> <span class="text-muted text-xs">— 이미지 생성</span></span><span class="text-xs px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300">이미지</span></div>
       </div>
       <div class="text-xs text-muted mt-2">* 실제 모델은 라이선스 확인 후 교체 가능 (모두 로컬 구동)</div>
     </div>
@@ -678,7 +678,7 @@ h2,h3{letter-spacing:-0.015em}
         <li>단일 24GB, 관리 단순</li>
       </ul>
       <div class="mt-3 text-xs font-mono bg-[#e8b44a] text-zinc-900 rounded-lg p-2.5">3090 410만 + 나머지 235만</div>
-      <span class="mt-2 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 font-bold"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M5 11l3 3 7-7"/></svg> 700만 이하 최적</span>
+      <span class="mt-2 inline-flex items-center gap-1 text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3"><path d="M5 11l3 3 7-7"/></svg> 700만 이하 최적</span>
     </div>
     <div class="card p-5 border-zinc-700 bg-zinc-900">
       <div class="text-xs font-bold tracking-widest text-zinc-200">SCENARIO C · 균형형</div>
@@ -688,8 +688,8 @@ h2,h3{letter-spacing:-0.015em}
         <li>32B 25명 90–150초</li>
         <li>A6000 절반 가격에 48GB</li>
       </ul>
-      <div class="mt-3 text-xs font-mono bg-zinc-800 border border-zinc-700 rounded-lg p-2.5">3090×2 820만 + 나머지 267만</div>
-      <span class="mt-2 inline-flex text-[11px] px-2 py-1 rounded-full bg-zinc-800 border font-bold">1200W·빅타워</span>
+      <div class="mt-3 text-xs font-mono bg-zinc-800 border border-zinc-700 text-zinc-200 rounded-lg p-2.5">3090×2 820만 + 나머지 267만</div>
+      <span class="mt-2 inline-flex text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200 font-bold">1200W·빅타워</span>
     </div>
     <div class="card p-5">
       <div class="text-xs font-bold tracking-widest text-zinc-200">SCENARIO D · 연구형</div>
@@ -699,7 +699,7 @@ h2,h3{letter-spacing:-0.015em}
         <li>34B·장시간 안정</li>
         <li>ECC·블로워 300W 저전력</li>
       </ul>
-      <div class="mt-3 text-xs font-mono bg-zinc-800 border border-zinc-700 rounded-lg p-2.5">A6000 875만 + 나머지 321만</div>
+      <div class="mt-3 text-xs font-mono bg-zinc-800 border border-zinc-700 text-zinc-200 rounded-lg p-2.5">A6000 875만 + 나머지 321만</div>
     </div>
     <div class="card p-5 border-zinc-700 bg-zinc-900">
       <div class="text-xs font-bold tracking-widest text-zinc-200">SCENARIO E · 고성능</div>
@@ -710,7 +710,7 @@ h2,h3{letter-spacing:-0.015em}
         <li>A6000보다 2배 빠름</li>
       </ul>
       <div class="mt-3 text-xs font-mono bg-[#e8b44a] text-zinc-900 rounded-lg p-2.5">5090×2 1,500만 + 나머지 355만</div>
-      <span class="mt-2 inline-flex text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700">1500W·빅타워 필수</span>
+      <span class="mt-2 inline-flex text-[11px] px-2 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-200">1500W·빅타워 필수</span>
     </div>
   </div>
 
@@ -751,8 +751,8 @@ h2,h3{letter-spacing:-0.015em}
     <div class="card p-5">
       <h3 class="font-bold text-sm">3년 총소유비용(TCO) 비교 — 자체 서버 vs 외부 API</h3>
       <div class="mt-3 space-y-2 text-xs">
-        <div class="flex items-center gap-2"><span class="w-20 font-bold">자체 서버</span><div class="flex-1 h-3 rounded-full bg-zinc-800 overflow-hidden"><div class="h-full bg-[#e8b44a]" style="width:52%"></div></div><span class="font-mono">약 700만 (1회)</span></div>
-        <div class="flex items-center gap-2"><span class="w-20 font-bold">외부 API</span><div class="flex-1 h-3 rounded-full bg-zinc-800 overflow-hidden"><div class="h-full bg-zinc-800" style="width:92%"></div></div><span class="font-mono">연 300만 ×3년 = 900만</span></div>
+        <div class="flex items-center gap-2"><span class="w-20 font-bold">자체 서버</span><div class="flex-1 h-3 rounded-full bg-zinc-800 overflow-hidden text-zinc-200"><div class="h-full bg-[#e8b44a]" style="width:52%"></div></div><span class="font-mono">약 700만 (1회)</span></div>
+        <div class="flex items-center gap-2"><span class="w-20 font-bold">외부 API</span><div class="flex-1 h-3 rounded-full bg-zinc-800 overflow-hidden text-zinc-200"><div class="h-full bg-zinc-800" style="width:92%"></div></div><span class="font-mono">연 300만 ×3년 = 900만</span></div>
       </div>
       <p class="text-xs leading-5 text-zinc-400 mt-3">외부 API는 학급당 월 5–10만원×10학급 가정 시 연 300만원대. 자체 서버는 1년차에 손익분기, 2년차부터 절감. 개인정보 이슈는 별도 가치.</p>
     </div>
@@ -765,7 +765,7 @@ h2,h3{letter-spacing:-0.015em}
         <li>조달: 학교 구매 절차·계약 방식 사전 확인</li>
         <li>보험: 화재·도난 대비 자산 등록</li>
       </ul>
-      <div class="mt-3 text-[11px] p-2.5 rounded-xl bg-zinc-800 border border-zinc-700">견적 문의 템플릿: “RTX 3090 24GB 1장 기반 AI 서버 1식, 견적서·A/S 조건·납기 포함 회신 요청”</div>
+      <div class="mt-3 text-[11px] p-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300">견적 문의 템플릿: “RTX 3090 24GB 1장 기반 AI 서버 1식, 견적서·A/S 조건·납기 포함 회신 요청”</div>
     </div>
   </div>
 </section>
@@ -784,11 +784,11 @@ h2,h3{letter-spacing:-0.015em}
           <tr><th class="text-left px-4 py-3">구분</th><th class="text-left px-4 py-3">자체 서버(본안)</th><th class="text-left px-4 py-3">외부 LLM API</th><th class="text-left px-4 py-3">클라우드 GPU 대여</th></tr>
         </thead>
         <tbody class="divide-y text-xs leading-5">
-          <tr><td class="px-4 py-3 font-bold">비용</td><td class="px-4 py-3 bg-zinc-800"><b>1회 650–1,180만</b>, 이후 0원</td><td class="px-4 py-3">연 200–400만 (사용량 비례)</td><td class="px-4 py-3">시간당 2–4천원 × 수업시간</td></tr>
-          <tr><td class="px-4 py-3 font-bold">개인정보</td><td class="px-4 py-3 bg-zinc-800"><b>교내 보관, 외부 전송 0</b></td><td class="px-4 py-3 text-zinc-200">외부 전송 필수, 약관 의존</td><td class="px-4 py-3 text-zinc-200">외부 전송, 리전 선택 필요</td></tr>
-          <tr><td class="px-4 py-3 font-bold">인터넷 의존</td><td class="px-4 py-3 bg-zinc-800"><b>오프라인 가능</b></td><td class="px-4 py-3">필수</td><td class="px-4 py-3">필수</td></tr>
-          <tr><td class="px-4 py-3 font-bold">관리 난이도</td><td class="px-4 py-3">중간(담당자 필요)</td><td class="px-4 py-3 bg-zinc-800"><b>낮음</b></td><td class="px-4 py-3">중간</td></tr>
-          <tr><td class="px-4 py-3 font-bold">확장성</td><td class="px-4 py-3">GPU 추가 시 증설</td><td class="px-4 py-3 bg-zinc-800"><b>무제한</b></td><td class="px-4 py-3 bg-zinc-800"><b>유연</b></td></tr>
+          <tr><td class="px-4 py-3 font-bold">비용</td><td class="px-4 py-3 bg-zinc-800 text-zinc-200"><b>1회 650–1,180만</b>, 이후 0원</td><td class="px-4 py-3">연 200–400만 (사용량 비례)</td><td class="px-4 py-3">시간당 2–4천원 × 수업시간</td></tr>
+          <tr><td class="px-4 py-3 font-bold">개인정보</td><td class="px-4 py-3 bg-zinc-800 text-zinc-200"><b>교내 보관, 외부 전송 0</b></td><td class="px-4 py-3 text-zinc-200">외부 전송 필수, 약관 의존</td><td class="px-4 py-3 text-zinc-200">외부 전송, 리전 선택 필요</td></tr>
+          <tr><td class="px-4 py-3 font-bold">인터넷 의존</td><td class="px-4 py-3 bg-zinc-800 text-zinc-200"><b>오프라인 가능</b></td><td class="px-4 py-3">필수</td><td class="px-4 py-3">필수</td></tr>
+          <tr><td class="px-4 py-3 font-bold">관리 난이도</td><td class="px-4 py-3">중간(담당자 필요)</td><td class="px-4 py-3 bg-zinc-800 text-zinc-200"><b>낮음</b></td><td class="px-4 py-3">중간</td></tr>
+          <tr><td class="px-4 py-3 font-bold">확장성</td><td class="px-4 py-3">GPU 추가 시 증설</td><td class="px-4 py-3 bg-zinc-800 text-zinc-200"><b>무제한</b></td><td class="px-4 py-3 bg-zinc-800 text-zinc-200"><b>유연</b></td></tr>
         </tbody>
       </table>
     </div>
